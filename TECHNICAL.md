@@ -111,7 +111,13 @@ Notes, stated plainly:
 - **Rejections are part of the evidence:** `validation/factory-run-*.log` shows candidates rejected for edits that
   did not match the source, patches that broke existing click tests (`test_light_imports`, `test_info_dict`),
   feature tests that failed with the reference patch, and tests that already passed without the feature.
-- No task package was edited by hand.
+- **One scripted post-run fix (documented manual fix):** `harbor lint` flagged the generated packages for a
+  top-level `base_commit` (unknown field; the value is kept under `[metadata]`), an unpinned `pytest==8.4.*`, and a
+  shared verifier. `factory/apply_lint_fixes.py` changed only `task.toml` and `environment/Dockerfile` (pin
+  `pytest==8.4.2`, the version already installed; shared verifier kept on purpose and the rule ignored with a
+  reason, because the tests must run against the agent's edited repo in place). The factory templates now produce
+  this form directly. Instructions, patches and tests were not touched. `harbor lint` is clean and the Harbor matrix
+  was re-run after the fix (`validation/harbor_results.json`).
 
 ## Known limitations
 

@@ -85,6 +85,10 @@ def main(template, out):
     for sh in s[0].shapes:
         if sh.has_text_frame and sh.text_frame.text.startswith("Problem Statement"):
             sh.text_frame.paragraphs[0].runs[0].text = "Problem Statement : Track 1, Coding Task Factory (pallets/click)"
+        elif sh.has_text_frame and sh.text_frame.text.startswith("Team Name"):
+            sh.text_frame.paragraphs[0].runs[0].text = "Team Name : Innovaters404"
+        elif sh.has_text_frame and sh.text_frame.text.startswith("Team Leader Name"):
+            sh.text_frame.paragraphs[0].runs[0].text = "Team Leader Name : Amisha Paliwal"
 
     shape = lambda i, start: next(x for x in s[i].shapes if x.has_text_frame and x.text_frame.text.strip().startswith(start))
     fill(shape(1, "Brief about the Idea: "), "Brief about the Idea:", [
