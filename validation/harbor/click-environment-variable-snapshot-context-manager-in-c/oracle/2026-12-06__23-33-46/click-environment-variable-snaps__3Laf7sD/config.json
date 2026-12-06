@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks\\click-environment-variable-snapshot-context-manager-in-c"
+    },
+    "trial_name": "click-environment-variable-snaps__3Laf7sD",
+    "trials_dir": "validation\\harbor\\click-environment-variable-snapshot-context-manager-in-c\\oracle\\2026-12-06__23-33-46",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "61afa9b9-f959-4d75-8c58-142efe50cbe5"
+}

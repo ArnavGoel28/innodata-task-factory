@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks\\click-result-stdout-lines-and-stderr-lines-helpers"
+    },
+    "trial_name": "click-result-stdout-lines-and-st__BVjaRub",
+    "trials_dir": "validation\\harbor\\click-result-stdout-lines-and-stderr-lines-helpers\\nop\\2026-12-06__23-36-26",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "1caf0d75-cf15-40d9-9a15-53ec73473ceb"
+}

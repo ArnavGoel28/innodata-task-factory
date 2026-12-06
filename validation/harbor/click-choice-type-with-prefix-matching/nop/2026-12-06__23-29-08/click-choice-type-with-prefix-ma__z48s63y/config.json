@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks\\click-choice-type-with-prefix-matching"
+    },
+    "trial_name": "click-choice-type-with-prefix-ma__z48s63y",
+    "trials_dir": "validation\\harbor\\click-choice-type-with-prefix-matching\\nop\\2026-12-06__23-29-08",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "95e6c395-5cac-40d7-a33c-740e65cd1e26"
+}

@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks\\click-environment-variable-snapshot-context-manager-in-c"
+    },
+    "trial_name": "click-environment-variable-snaps__EmLT6iM",
+    "trials_dir": "validation\\harbor\\click-environment-variable-snapshot-context-manager-in-c\\nop\\2026-12-06__23-32-53",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "39e35488-2844-43ad-ac6b-1c5253e7146b"
+}

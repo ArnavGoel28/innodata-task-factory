@@ -4,3 +4,4 @@ __pycache__/
 .env
 validation/harbor/**/agent/
 video/build/
+~$*

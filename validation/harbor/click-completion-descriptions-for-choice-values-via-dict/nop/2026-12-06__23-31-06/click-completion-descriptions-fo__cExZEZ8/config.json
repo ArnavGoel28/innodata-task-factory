@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks\\click-completion-descriptions-for-choice-values-via-dict"
+    },
+    "trial_name": "click-completion-descriptions-fo__cExZEZ8",
+    "trials_dir": "validation\\harbor\\click-completion-descriptions-for-choice-values-via-dict\\nop\\2026-12-06__23-31-06",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "763b7723-82ca-452d-ac57-a6e7ba2bc37a"
+}

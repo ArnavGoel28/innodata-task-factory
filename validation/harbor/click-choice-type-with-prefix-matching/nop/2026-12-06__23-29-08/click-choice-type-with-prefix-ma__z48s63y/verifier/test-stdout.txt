@@ -1,0 +1,137 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+FFFFFFFFFF.............................................................. [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+..............................................sssssssssssssssssssss..... [ 64%]
+.............ss......................................................... [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.................s...................................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+_________________________ test_unique_prefix_converts __________________________
+
+    def test_unique_prefix_converts():
+>       ty = click.Choice(CHOICES, allow_prefix=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'allow_prefix'
+
+tests/test_feature_task.py:12: TypeError
+__________________ test_exact_match_wins_over_longer_choices ___________________
+
+    def test_exact_match_wins_over_longer_choices():
+>       ty = click.Choice(["re", "read", "remove"], allow_prefix=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'allow_prefix'
+
+tests/test_feature_task.py:18: TypeError
+________________________ test_ambiguous_prefix_message _________________________
+
+    def test_ambiguous_prefix_message():
+>       ty = click.Choice(CHOICES, allow_prefix=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'allow_prefix'
+
+tests/test_feature_task.py:23: TypeError
+______________________ test_no_match_gives_invalid_choice ______________________
+
+    def test_no_match_gives_invalid_choice():
+>       ty = click.Choice(CHOICES, allow_prefix=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'allow_prefix'
+
+tests/test_feature_task.py:30: TypeError
+___________________________ test_disabled_by_default ___________________________
+
+    def test_disabled_by_default():
+        ty = click.Choice(CHOICES)
+>       assert ty.allow_prefix is False
+               ^^^^^^^^^^^^^^^
+E       AttributeError: 'Choice' object has no attribute 'allow_prefix'
+
+tests/test_feature_task.py:39: AttributeError
+_________________________ test_case_insensitive_prefix _________________________
+
+    def test_case_insensitive_prefix():
+>       ty = click.Choice(CHOICES, case_sensitive=False, allow_prefix=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'allow_prefix'
+
+tests/test_feature_task.py:45: TypeError
+______________________ test_enum_choices_return_original _______________________
+
+    def test_enum_choices_return_original():
+        class Color(enum.Enum):
+            RED = 1
+            BLUE = 2
+    
+>       ty = click.Choice(Color, allow_prefix=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'allow_prefix'
+
+tests/test_feature_task.py:54: TypeError
+________________________ test_empty_string_not_a_prefix ________________________
+
+    def test_empty_string_not_a_prefix():
+>       ty = click.Choice(CHOICES, allow_prefix=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'allow_prefix'
+
+tests/test_feature_task.py:59: TypeError
+______________________________ test_to_info_dict _______________________________
+
+    def test_to_info_dict():
+        assert (
+>           click.Choice(CHOICES, allow_prefix=True).to_info_dict()["allow_prefix"] is True
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'allow_prefix'
+
+tests/test_feature_task.py:67: TypeError
+_____________________________ test_cli_integration _____________________________
+
+    def test_cli_integration():
+        @click.command()
+>       @click.argument("action", type=click.Choice(CHOICES, allow_prefix=True))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'allow_prefix'
+
+tests/test_feature_task.py:74: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_feature_task.py::test_unique_prefix_converts - TypeError: C...
+FAILED tests/test_feature_task.py::test_exact_match_wins_over_longer_choices
+FAILED tests/test_feature_task.py::test_ambiguous_prefix_message - TypeError:...
+FAILED tests/test_feature_task.py::test_no_match_gives_invalid_choice - TypeE...
+FAILED tests/test_feature_task.py::test_disabled_by_default - AttributeError:...
+FAILED tests/test_feature_task.py::test_case_insensitive_prefix - TypeError: ...
+FAILED tests/test_feature_task.py::test_enum_choices_return_original - TypeEr...
+FAILED tests/test_feature_task.py::test_empty_string_not_a_prefix - TypeError...
+FAILED tests/test_feature_task.py::test_to_info_dict - TypeError: Choice.__in...
+FAILED tests/test_feature_task.py::test_cli_integration - TypeError: Choice._...
+10 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.06s
+reward=0.0 f2p=0/10 p2p_failed=0

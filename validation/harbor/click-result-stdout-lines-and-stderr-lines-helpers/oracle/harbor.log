@@ -1,4 +1,4 @@
-  1/1 Mean: 1.000 ---------------------------------------- 0:00:32 0:00:00
+  1/1 Mean: 1.000 ---------------------------------------- 0:00:34 0:00:00
 adhoc • oracle
 ┌────────┬────────────┬───────┐
 │ Trials │ Exceptions │  Mean │
@@ -13,13 +13,13 @@ adhoc • oracle
 └────────┴───────┘
 
 Job Info
-Total runtime: 32s
+Total runtime: 34s
 Results written to 
 validation\harbor\click-result-stdout-lines-and-stderr-lines-helpers\oracle\202
-6-12-06__23-17-07\result.json
+6-12-06__23-37-21\result.json
 Inspect results by running `harbor view 
 validation\harbor\click-result-stdout-lines-and-stderr-lines-helpers\oracle`
 Share results by running `harbor upload 
 validation\harbor\click-result-stdout-lines-and-stderr-lines-helpers\oracle\202
-6-12-06__23-17-07`
+6-12-06__23-37-21`
 

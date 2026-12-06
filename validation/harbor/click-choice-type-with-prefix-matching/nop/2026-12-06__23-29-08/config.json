@@ -1,0 +1,18 @@
+{
+    "job_name": "2026-12-06__23-29-08",
+    "jobs_dir": "validation\\harbor\\click-choice-type-with-prefix-matching\\nop",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks\\click-choice-type-with-prefix-matching"
+        }
+    ]
+}

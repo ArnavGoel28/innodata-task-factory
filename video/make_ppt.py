@@ -1,77 +1,125 @@
 """Fills the Hack2Skill idea-submission template with this project's real content and results.
 
+Keeps every template slide (header, footer bar, title and closing images) and draws the content as native,
+editable PowerPoint shapes. Numbers come from tasks/summary.json and validation/harbor_results.json.
+
     python video/make_ppt.py <template.pptx> <out.pptx>
 """
 
-import copy
 import json
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
 from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "video" / "build"
 REPO = "github.com/ArnavGoel28/innodata-task-factory"
 
+# Palette taken from the template's footer bar (blue to orange) and header (black).
+BLUE, ORANGE = RGBColor(0x1D, 0x6F, 0xB8), RGBColor(0xD9, 0x77, 0x1F)
+INK, MUTED, LINE = RGBColor(0x16, 0x1A, 0x1F), RGBColor(0x55, 0x5D, 0x66), RGBColor(0xD3, 0xDA, 0xE3)
+TINT_B, TINT_O, WHITE = RGBColor(0xEC, 0xF3, 0xFB), RGBColor(0xFD, 0xF2, 0xE7), RGBColor(0xFF, 0xFF, 0xFF)
+L, R = 0.4, 9.6  # content margins (inches)
 
-def fill(shape, heading, lines, size=12):
-    tf = shape.text_frame
-    paras = tf.paragraphs
-    runs = [r for p in paras for r in p.runs]
-    body_rpr = copy.deepcopy(runs[-1]._r.find("{http://schemas.openxmlformats.org/drawingml/2006/main}rPr"))
-    p0 = paras[0]
-    for p in paras[1:]:
-        p._p.getparent().remove(p._p)
-    for el in list(p0._p):
-        if el.tag.endswith("}r") and el is not p0.runs[0]._r or el.tag.endswith("}br"):
-            p0._p.remove(el)
-    p0.runs[0].text = heading
-    for line in lines:
-        p = tf.add_paragraph()
+
+def box(slide, x, y, w, h, fill=None, line=None, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08):
+    s = slide.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h))
+    if shape == MSO_SHAPE.ROUNDED_RECTANGLE:
+        s.adjustments[0] = radius
+    if fill is None:
+        s.fill.background()
+    else:
+        s.fill.solid()
+        s.fill.fore_color.rgb = fill
+    if line is None:
+        s.line.fill.background()
+    else:
+        s.line.color.rgb = line
+        s.line.width = Pt(1.25)
+    s.shadow.inherit = False
+    return s
+
+
+def txt(s, paras, align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP, margin=0.1):
+    """paras: list of (text, size, bold, color)."""
+    tf = s.text_frame
+    tf.clear()
+    tf.word_wrap = True
+    tf.vertical_anchor = anchor
+    tf.margin_left = tf.margin_right = Inches(margin)
+    tf.margin_top = tf.margin_bottom = Inches(margin / 2)
+    for i, (t, size, bold, color) in enumerate(paras):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.alignment = align
+        if i:
+            p.space_before = Pt(3)
         r = p.add_run()
-        r.text = line
-        if body_rpr is not None:
-            r._r.insert(0, copy.deepcopy(body_rpr))
-        r.font.size = Pt(size)
-        r.font.bold = line.endswith(":")
-        p.space_before = Pt(4)
+        r.text = t
+        f = r.font
+        f.size, f.bold, f.name = Pt(size), bold, "Arial"
+        f.color.rgb = color
+    return s
 
 
-def diagram(path, title, boxes, cols):
-    W, H = 1800, 760
-    img = Image.new("RGB", (W, H), "white")
-    d = ImageDraw.Draw(img)
-    f = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 30)
-    fb = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 32)
-    rows = (len(boxes) + cols - 1) // cols
-    bw, bh, gx, gy = (W - 80 - (cols - 1) * 60) // cols, 250, 60, 90
-    for i, (head, body) in enumerate(boxes):
-        r, c = divmod(i, cols)
-        c = c if r % 2 == 0 else cols - 1 - c  # snake layout so arrows stay short
-        x, y = 40 + c * (bw + gx), 60 + r * (bh + gy)
-        d.rounded_rectangle([x, y, x + bw, y + bh], 24, fill="#eaf2ff", outline="#1f5fbf", width=4)
-        d.text((x + 24, y + 20), f"{i + 1}. {head}", font=fb, fill="#0b2a5b")
-        yy = y + 72
-        for line in body:
-            d.text((x + 24, yy), line, font=f, fill="#1b1b1b")
-            yy += 40
-        if i + 1 < len(boxes):
-            nr, nc = divmod(i + 1, cols)
-            nc = nc if nr % 2 == 0 else cols - 1 - nc
-            if nr == r:
-                ax = x + bw if nc > c else x
-                bx = ax + (gx if nc > c else -gx)
-                d.line([ax, y + bh // 2, bx, y + bh // 2], fill="#1f5fbf", width=6)
-                d.polygon([(bx, y + bh // 2), (bx - 18 * (1 if nc > c else -1), y + bh // 2 - 14),
-                           (bx - 18 * (1 if nc > c else -1), y + bh // 2 + 14)], fill="#1f5fbf")
-            else:
-                cx = x + bw // 2
-                d.line([cx, y + bh, cx, y + bh + gy], fill="#1f5fbf", width=6)
-                d.polygon([(cx, y + bh + gy), (cx - 14, y + bh + gy - 18), (cx + 14, y + bh + gy - 18)], fill="#1f5fbf")
-    img.save(path)
+def label(slide, x, y, w, h, paras, **kw):
+    return txt(box(slide, x, y, w, h, shape=MSO_SHAPE.RECTANGLE), paras, **kw)
+
+
+def badge(slide, x, y, n, color, d=0.36):
+    return txt(box(slide, x, y, d, d, fill=color, shape=MSO_SHAPE.OVAL), [(str(n), 11, True, WHITE)],
+               align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, margin=0)
+
+
+def arrow(slide, x1, y1, x2, y2, color=BLUE):
+    c = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
+    c.line.color.rgb = color
+    c.line.width = Pt(2)
+    ln = c.line._get_or_add_ln()
+    ln.append(ln.makeelement(qn("a:tailEnd"), {"type": "triangle", "w": "med", "len": "med"}))
+    return c
+
+
+def heading(shape, text, top=0.86):
+    """Reuse the template's own text box for the slide heading; drop its placeholder guidance text."""
+    tf = shape.text_frame
+    for p in tf.paragraphs[1:]:
+        p._p.getparent().remove(p._p)
+    p0 = tf.paragraphs[0]
+    for el in list(p0._p):
+        if el.tag.endswith("}br") or (el.tag.endswith("}r") and el is not p0.runs[0]._r):
+            p0._p.remove(el)
+    r = p0.runs[0]
+    r.text = text
+    r.font.size, r.font.bold = Pt(22), True
+    r.font.color.rgb = INK
+    shape.top, shape.left, shape.height, shape.width = Inches(top), Inches(L - 0.06), Inches(0.5), Inches(9.3)
+    tf.word_wrap, tf.vertical_anchor, p0.space_before = True, MSO_ANCHOR.TOP, Pt(0)
+    tf.margin_top = tf.margin_bottom = Inches(0.02)
+
+
+def stat(slide, x, y, w, h, value, caption, color=BLUE, fill=TINT_B):
+    box(slide, x, y, w, h, fill=fill)
+    box(slide, x, y, 0.07, h, fill=color, shape=MSO_SHAPE.RECTANGLE)
+    label(slide, x + 0.15, y + 0.12, w - 0.25, 0.62, [(value, 28, True, color)])
+    label(slide, x + 0.15, y + 0.74, w - 0.25, h - 0.8, [(caption, 10, False, MUTED)])
+
+
+def chips(slide, x, y, w, items, color, fill):
+    cx, cy = x, y
+    for t in items:
+        cw = 0.075 * len(t) + 0.35  # shortcut: width estimated from character count, fine for short Arial labels
+        if cx + cw > x + w:
+            cx, cy = x, cy + 0.42
+        txt(box(slide, cx, cy, cw, 0.32, fill=fill, line=color, radius=0.5), [(t, 10, False, INK)],
+            align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, margin=0.04)
+        cx += cw + 0.1
+    return cy + 0.42
 
 
 def main(template, out):
@@ -79,9 +127,11 @@ def main(template, out):
     harbor = json.loads((ROOT / "validation/harbor_results.json").read_text())
     ok = sum(1 for t in harbor.values() for a in t.values() if a["ok"])
     total = sum(len(t) for t in harbor.values())
+    p2p = next(iter(summary.values()))["pass_to_pass"]
     prs = Presentation(template)
     s = prs.slides
 
+    # 1. Title
     for sh in s[0].shapes:
         if sh.has_text_frame and sh.text_frame.text.startswith("Problem Statement"):
             sh.text_frame.paragraphs[0].runs[0].text = "Problem Statement : Track 1, Coding Task Factory (pallets/click)"
@@ -91,95 +141,222 @@ def main(template, out):
             sh.text_frame.paragraphs[0].runs[0].text = "Team Leader Name : Amisha Paliwal"
 
     shape = lambda i, start: next(x for x in s[i].shapes if x.has_text_frame and x.text_frame.text.strip().startswith(start))
-    fill(shape(1, "Brief about the Idea: "), "Brief about the Idea:", [
-        "A reusable Python pipeline that reads pallets/click at a pinned release (8.5.1, commit cf19179e8e2f) and generates "
-        "realistic feature-development tasks for evaluating AI coding systems, as Harbor 0.25 task packages.",
-        "Each package has a clear instruction.md, a reference patch, feature tests plus the full regression suite, and a "
-        "Dockerfile that builds the exact starting commit.",
-        f"Every task proves itself in Docker before it is kept. Submitted run: {len(summary)} tasks, Harbor matrix {ok}/{total} "
-        "checks as expected (nop 0.0, oracle 1.0), all 2,459 existing tests passing in every oracle run.",
-    ], 13)
 
-    fill(shape(2, "Opportunity"), "Opportunity", [
-        "How different is it:",
-        "Most generators stop at 'the model wrote a task'. Ours rejects anything it cannot prove: feature tests must fail "
-        "without the feature, pass with the reference patch, keep all 2,459 existing tests green, and catch partial "
-        "implementations (mutation testing per patch hunk). Rejected candidates and their reasons are kept as evidence.",
-        "How it solves the problem:",
-        "Turns a repository release into evaluation tasks automatically, with a repair loop that feeds the exact failure "
-        "back to the model, so no hand-fixing of outputs.",
-        "USP:",
-        "Benchmark contamination: public coding benchmarks leak into training data. This factory mints fresh, "
-        "never-published, validated tasks on demand, so an evaluation set can be regenerated before every model test.",
-    ], 11)
+    # 2. Brief: one-line idea, a 4-step strip (continuity), 4 proof numbers (similarity)
+    sl = s[1]
+    body = shape(1, "Brief about the Idea: \x0b")
+    body._element.getparent().remove(body._element)
+    heading(shape(1, "Brief about the Idea"), "Brief about the Idea")
+    label(sl, L, 1.38, R - L, 0.62, [(
+        "A reusable pipeline that turns a pinned release of pallets/click into validated, Harbor-ready "
+        "feature-development tasks for evaluating AI coding agents.", 14, False, INK)])
+    steps = ["Repo at a pinned commit", "AI proposes + implements", "Docker proves every task", "Harbor task package"]
+    w, gap = 2.04, 0.35
+    for i, t in enumerate(steps):
+        x = L + i * (w + gap)
+        last = i == len(steps) - 1
+        txt(box(sl, x, 2.15, w, 0.5, fill=ORANGE if last else BLUE, radius=0.5), [(t, 11, True, WHITE)],
+            align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+        if not last:
+            arrow(sl, x + w + 0.04, 2.4, x + w + gap - 0.04, 2.4, MUTED)
+    stats = [(str(len(summary)), "validated tasks, each a different feature"),
+             (f"{ok}/{total}", "official Harbor checks as expected (nop 0.0, oracle 1.0)"),
+             (f"{p2p:,}", "existing click tests kept green in every oracle run"),
+             ("7", "library areas used to force real variation")]
+    w, gap = 2.15, 0.2
+    for i, (v, c) in enumerate(stats):
+        stat(sl, L + i * (w + gap), 3.05, w, 1.5, v, c)
+    label(sl, L, 4.75, R - L, 0.4, [("Built for Innodata Track 1: 5 tasks, one starter repo, every task proven in Docker "
+                                     "before it is kept.", 10, False, MUTED)])
 
-    fill(shape(3, "List of features"), "List of features offered by the solution", [
-        "Pinned base: builds the task image at the exact commit and records all existing tests (pass_to_pass).",
-        "Variation by design: one feature per library area (types, parsing, help, CliRunner, completion, terminal UI, lifecycle).",
-        "Novelty check: drops ideas whose new names already exist upstream.",
-        "Search/replace edits on a clean git worktree, so the reference patch always applies.",
-        "Docker validation: base run, oracle run, and one mutant per patch hunk.",
-        "Automatic repair loop: up to 3 attempts per idea with the exact rejection reason.",
-        "Harbor packaging, harbor lint clean, and the official nop/oracle matrix on every task.",
-        "Resumable, parallel, quota-aware (bounded concurrency, backoff, loud failure, never fake output).",
-    ], 11)
+    # 3. Opportunity: three cards, the USP isolated in orange (Von Restorff)
+    sl = s[2]
+    heading(shape(2, "Opportunity"), "Opportunity")
+    cols = [
+        ("How it is different", "Most generators stop at 'the model wrote a task'. We keep only what we can prove.",
+         ["Fails without the feature", "Passes with the reference patch", f"Keeps all {p2p:,} existing tests green",
+          "Catches partial implementations (mutation testing)"], BLUE, TINT_B),
+        ("How it solves the problem", "A repository release in, evaluation tasks out. No hand-fixing.",
+         ["One feature per library area", "Repair loop sends the exact failure back to the model",
+          "Rejected candidates kept as evidence"], BLUE, TINT_B),
+        ("USP: fresh, uncontaminated tasks", "Public benchmarks leak into training data, so their scores stop "
+         "meaning much.", ["Mints never-published tasks on demand", "Regenerate the eval set before every model test",
+                           "New base commit, new benchmark"], ORANGE, TINT_O),
+    ]
+    w, gap = 2.95, 0.175
+    for i, (title, lead, points, color, fill) in enumerate(cols):
+        x = L + i * (w + gap)
+        box(sl, x, 1.45, w, 3.85, fill=fill, line=color if color is ORANGE else None)
+        badge(sl, x + 0.18, 1.62, i + 1, color)
+        label(sl, x + 0.6, 1.57, w - 0.7, 0.5, [(title, 12.5, True, color)], anchor=MSO_ANCHOR.MIDDLE)
+        label(sl, x + 0.15, 2.15, w - 0.3, 0.95, [(lead, 10.5, False, INK)])
+        label(sl, x + 0.15, 3.1, w - 0.3, 2.1, [("✓  " + p, 10.5, True if color is ORANGE else False, INK)
+                                                for p in points])
 
-    flow = BUILD / "ppt_flow.png"
-    diagram(flow, "flow", [
-        ("Pin base commit", ["Build image at cf19179", "Collect 2,459 tests"]),
-        ("Map the API", ["ast digest of public", "classes and functions"]),
-        ("Propose features", ["One per library area", "Novelty check"]),
-        ("Implement", ["instruction.md, edits,", "pytest module"]),
-        ("Validate in Docker", ["base / oracle / mutants", "reject -> repair loop"]),
-        ("Package + Harbor", ["harbor lint", "nop 0.0, oracle 1.0"]),
-    ], 3)
-    fill(shape(4, "Process flow"), "Process flow diagram", [
-        "Input: a local clone of pallets/click at a pinned commit. Output: validated Harbor task packages plus evidence."], 12)
-    s[4].shapes.add_picture(str(flow), Inches(0.9), Inches(1.75), width=Inches(8.2))
+    # 4. Features: two common regions, Generate (blue) and Prove (orange)
+    sl = s[3]
+    heading(shape(3, "List of features"), "List of features offered by the solution")
+    groups = [
+        ("GENERATE", BLUE, TINT_B, [
+            ("Pinned base", "Builds the image at the exact commit, records every existing test"),
+            ("Variation by design", "One feature per library area (types, parsing, help, CliRunner, ...)"),
+            ("Novelty check", "Drops ideas whose new names already exist upstream"),
+            ("Clean edits", "Search/replace on a git worktree, so the patch always applies")]),
+        ("PROVE", ORANGE, TINT_O, [
+            ("Docker validation", "Base run, oracle run and one mutant per patch hunk"),
+            ("Repair loop", "Up to 3 attempts, each with the exact rejection reason"),
+            ("Harbor ready", "harbor lint clean, official nop/oracle matrix per task"),
+            ("Honest by default", "Bounded concurrency, backoff, fails loudly, never fakes output")]),
+    ]
+    w = 4.5
+    for g, (name, color, fill, rows) in enumerate(groups):
+        x = L + g * (w + 0.2)
+        box(sl, x, 1.45, w, 3.85, fill=fill)
+        label(sl, x + 0.18, 1.52, w - 0.3, 0.38, [(name, 11, True, color)], anchor=MSO_ANCHOR.MIDDLE)
+        for j, (t, d) in enumerate(rows):
+            y = 1.98 + j * 0.82
+            badge(sl, x + 0.2, y + 0.06, g * 4 + j + 1, color)
+            label(sl, x + 0.68, y - 0.02, w - 0.8, 0.3, [(t, 11.5, True, INK)])
+            label(sl, x + 0.68, y + 0.27, w - 0.8, 0.45, [(d, 9.5, False, MUTED)])
 
-    fill(shape(5, "Wireframes"), "Real outputs (no UI by design: the deliverable is a CLI pipeline)", [
-        "Left: the real generation log, accepted (green) and rejected (red) candidates. Right: the real Harbor matrix."], 12)
-    s[5].shapes.add_picture(str(BUILD / "02.png"), Inches(0.45), Inches(1.75), width=Inches(4.45))
-    s[5].shapes.add_picture(str(BUILD / "07.png"), Inches(5.1), Inches(1.75), width=Inches(4.45))
+    # 5. Process flow: one row of steps (continuity) with the repair loop drawn as a closed cycle
+    sl = s[4]
+    heading(shape(4, "Process flow"), "Process flow diagram")
+    flow = [("Pin base commit", "Build image at cf19179, collect all tests"),
+            ("Map the API", "ast digest of public classes and functions"),
+            ("Propose features", "One per library area, novelty check"),
+            ("Implement", "instruction.md, edits, pytest module"),
+            ("Validate in Docker", "Base, oracle and mutant runs"),
+            ("Package for Harbor", "harbor lint, nop 0.0 / oracle 1.0")]
+    w, gap = 1.38, 0.184
+    for i, (t, d) in enumerate(flow):
+        x = L + i * (w + gap)
+        color, fill = (ORANGE, TINT_O) if i >= 4 else (BLUE, TINT_B)
+        box(sl, x, 1.55, w, 1.85, fill=fill, line=color)
+        badge(sl, x + w / 2 - 0.18, 1.67, i + 1, color)
+        label(sl, x + 0.05, 2.08, w - 0.1, 0.5, [(t, 11, True, INK)], align=PP_ALIGN.CENTER)
+        label(sl, x + 0.05, 2.62, w - 0.1, 0.75, [(d, 9, False, MUTED)], align=PP_ALIGN.CENTER)
+        if i < len(flow) - 1:
+            arrow(sl, x + w + 0.02, 2.47, x + w + gap - 0.02, 2.47, MUTED)
+    x4, x5 = L + 3 * (w + gap) + w / 2, L + 4 * (w + gap) + w / 2
+    arrow(sl, x5, 3.42, x5, 3.82, ORANGE)
+    txt(box(sl, x4 - 0.6, 3.84, x5 - x4 + 1.2, 0.52, fill=WHITE, line=ORANGE, radius=0.5),
+        [("Rejected? Exact reason goes back to the model (max 3 tries)", 9, True, ORANGE)],
+        align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    arrow(sl, x4, 3.82, x4, 3.42, ORANGE)
+    for i, (k, v) in enumerate([("INPUT", "Local clone of pallets/click at a pinned commit"),
+                                ("OUTPUT", "Validated Harbor task packages + evidence logs")]):
+        x = L + i * 4.7
+        box(sl, x, 4.6, 4.5, 0.62, fill=INK if i else WHITE, line=INK)
+        label(sl, x + 0.12, 4.6, 4.3, 0.62, [(f"{k}   {v}", 10.5, True, WHITE if i else INK)], anchor=MSO_ANCHOR.MIDDLE)
 
-    arch = BUILD / "ppt_arch.png"
-    diagram(arch, "arch", [
-        ("factory.py", ["Orchestrator, threads,", "resumable summary.json"]),
-        ("Model backend", ["Gemini API or", "Claude Code CLI"]),
-        ("git worktree", ["Apply edits at base,", "git diff = patch"]),
-        ("Docker task image", ["validate.sh + grade.py", "base/oracle/mutants"]),
-        ("Task package", ["instruction, solution,", "tests, env, task.toml"]),
-        ("Harbor 0.25", ["lint + nop/oracle", "harbor_results.json"]),
-    ], 3)
-    fill(shape(6, "Architecture"), "Architecture diagram of the proposed solution", [], 12)
-    s[6].shapes.add_picture(str(arch), Inches(0.9), Inches(1.4), width=Inches(8.2))
+    # 6. Real outputs, framed with captions
+    sl = s[5]
+    heading(shape(5, "Wireframes"), "Real outputs (no UI by design: the deliverable is a CLI pipeline)", top=0.8)
+    shots = [("02.png", "Generation log: accepted (green) and rejected (red) candidates"),
+             ("07.png", f"Harbor matrix: {ok}/{total} checks as expected")]
+    for i, (f, cap) in enumerate(shots):
+        x = L + i * 4.7
+        box(sl, x - 0.04, 1.46, 4.58, 2.66, fill=WHITE, line=LINE, radius=0.03)
+        sl.shapes.add_picture(str(BUILD / f), Inches(x), Inches(1.5), width=Inches(4.5))
+        badge(sl, x, 4.3, i + 1, BLUE, d=0.3)
+        label(sl, x + 0.38, 4.25, 4.1, 0.42, [(cap, 10.5, False, INK)], anchor=MSO_ANCHOR.MIDDLE)
+    label(sl, L, 4.8, R - L, 0.4, [("Both captured from the submitted run; nothing is mocked.", 10, False, MUTED)])
 
-    fill(shape(7, "Technologies"), "Technologies used in the solution:", [
-        "Python 3.13 pipeline (standard library: ast, subprocess, threading, concurrent.futures).",
-        "Harbor 0.25.0 (task format, harbor lint, nop/oracle validation), Docker, Git worktrees.",
-        "pytest 8.4.2 inside the task image; a small pytest plugin computes the Track 1 reward.",
-        "Models: Gemini via google-genai (gemini-3.5-flash-lite generated 1 task) and Claude Sonnet via the Claude Code CLI "
-        "(generated 4 tasks), after the Gemini free-tier daily quotas ran out. All declared in TECHNICAL.md.",
-        "Pipeline code written with Claude Code as a coding assistant.",
-    ], 12)
+    # 7. Architecture: orchestrator on top, components in a snake so every arrow is short
+    sl = s[6]
+    heading(shape(6, "Architecture"), "Architecture diagram of the proposed solution", top=0.8)
+    txt(box(sl, L, 1.4, R - L, 0.58, fill=INK, radius=0.15),
+        [("factory.py orchestrator   |   parallel candidates, quota-aware model calls, resumable summary.json",
+          11, True, WHITE)], align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    w, gap = 2.8, 0.4
+    comps = [("Model backend", ["Gemini API (google-genai)", "or Claude Code CLI, tools off"]),
+             ("Git worktree", ["Apply edits at base commit", "git diff = solution.patch"]),
+             ("Docker task image", ["validate.sh + grade.py", "base / oracle / mutants"])]
+    for i, (t, lines) in enumerate(comps):
+        x = L + i * (w + gap)
+        box(sl, x, 2.35, w, 1.3, fill=TINT_B, line=BLUE)
+        label(sl, x + 0.1, 2.42, w - 0.2, 0.36, [(t, 12, True, BLUE)], align=PP_ALIGN.CENTER)
+        label(sl, x + 0.1, 2.8, w - 0.2, 0.8, [(l, 10, False, INK) for l in lines], align=PP_ALIGN.CENTER)
+        if i < 2:
+            arrow(sl, x + w + 0.03, 3.0, x + w + gap - 0.03, 3.0)
+    arrow(sl, L + w / 2, 1.99, L + w / 2, 2.33)
+    w3 = 4.4
+    xp, xh = R - w3, L
+    arrow(sl, L + 2 * (w + gap) + w / 2, 3.67, L + 2 * (w + gap) + w / 2, 4.03, ORANGE)
+    for x, t, d in [(xp, "Task package", "instruction.md, solution/, tests/, environment/, task.toml"),
+                    (xh, "Harbor 0.25", "harbor lint + nop/oracle runs, harbor_results.json")]:
+        box(sl, x, 4.05, w3, 1.12, fill=TINT_O, line=ORANGE)
+        label(sl, x + 0.12, 4.1, w3 - 0.24, 0.36, [(t, 12, True, ORANGE)])
+        label(sl, x + 0.12, 4.46, w3 - 0.24, 0.65, [(d, 10, False, INK)])
+    arrow(sl, xp - 0.03, 4.61, xh + w3 + 0.03, 4.61, ORANGE)
 
-    fill(shape(8, "Estimated implementation cost"), "Estimated implementation cost:", [
-        "Submitted run: no paid API spend. Gemini AI Studio free tier plus an existing Claude Code subscription; Docker "
-        "and Harbor run locally.",
-        "Per task: about 2 to 4 model calls (proposal shared, implementation plus repairs) and under a minute of Docker "
-        "validation; the full click suite runs in about 11 seconds.",
-        "Limit to plan for: the Gemini free tier allows about 20 requests per model per day, so a 5-task run needs a "
-        "paid key, several models, or the Claude backend.",
-    ], 12)
+    # 8. Technologies: chips grouped in common regions
+    sl = s[7]
+    heading(shape(7, "Technologies"), "Technologies used in the solution", top=0.8)
+    cats = [("Pipeline", BLUE, TINT_B, ["Python 3.13", "ast", "threading", "concurrent.futures", "subprocess"]),
+            ("Evaluation", BLUE, TINT_B, ["Harbor 0.25.0", "Docker", "Git worktrees", "pytest 8.4.2"]),
+            ("Models", ORANGE, TINT_O, ["Gemini 3.5 flash-lite: 1 task", "Claude Sonnet: 4 tasks"]),
+            ("Build tooling", BLUE, TINT_B, ["Claude Code (coding assistant)", "Pillow + ffmpeg", "python-pptx"])]
+    w, h = 4.5, 1.72
+    for i, (name, color, fill, items) in enumerate(cats):
+        x, y = L + (i % 2) * (w + 0.2), 1.42 + (i // 2) * (h + 0.18)
+        box(sl, x, y, w, h, fill=fill)
+        label(sl, x + 0.15, y + 0.08, w - 0.3, 0.36, [(name.upper(), 11, True, color)])
+        chips(sl, x + 0.18, y + 0.52, w - 0.3, items, color, WHITE)
+    label(sl, L, 5.1, R - L, 0.32, [("Models: the run started on Gemini; free-tier daily quotas ran out, so Claude "
+                                     "generated the rest. Each task.toml records its model.", 9, False, MUTED)])
 
-    fill(shape(9, "Add as per the requirements"), "Deliverables (Track 1 requirements)", [
-        f"Runnable source code: {REPO} (factory/, README.md, requirements.txt).",
-        f"Sample outputs: {len(summary)} task packages in tasks/, each recording base_commit cf19179e8e2fd54c601378cec9e0d21bb12b6fb1.",
-        f"Validation evidence: Harbor {ok}/{total} as expected, harbor lint clean, mutation scores, and every factory log "
-        "including rejections and quota errors (validation/).",
-        "Technical explanation: TECHNICAL.md (design, assumptions, models, variation strategy, limitations).",
-        "Walkthrough demo: video/walkthrough.mp4.",
-    ], 12)
+    # 9. Cost: three numbers, one constraint called out
+    sl = s[8]
+    heading(shape(8, "Estimated implementation cost"), "Estimated implementation cost", top=0.8)
+    for i, (v, c) in enumerate([("₹0", "paid API spend in the submitted run (free tier + existing subscription)"),
+                                ("2-4", "model calls per task: shared proposal, implementation, repairs"),
+                                ("~11 s", "to run the full click suite in Docker, per validation pass")]):
+        stat(sl, L + i * 3.13, 1.45, 2.94, 1.4, v, c)
+    box(sl, L, 3.1, R - L, 0.95, fill=TINT_O)
+    box(sl, L, 3.1, 0.07, 0.95, fill=ORANGE, shape=MSO_SHAPE.RECTANGLE)
+    label(sl, L + 0.2, 3.15, R - L - 0.3, 0.85, [
+        ("Plan for this limit", 11.5, True, ORANGE),
+        ("The Gemini free tier allows about 20 requests per model per day, so a 5-task run needs a paid key, "
+         "several models, or the Claude backend.", 10.5, False, INK)], anchor=MSO_ANCHOR.MIDDLE)
+    label(sl, L, 4.25, R - L, 0.5, [("Docker and Harbor run locally; no cloud infrastructure is required.",
+                                    10.5, False, MUTED)])
+
+    # 10. Deliverables checklist + per-task results table
+    sl = s[9]
+    heading(shape(9, "Add as per the requirements"), "Deliverables and results", top=0.8)
+    items = [("Runnable source code", f"{REPO}"),
+             ("Sample outputs", f"{len(summary)} task packages in tasks/, base_commit cf19179e8e2f"),
+             ("Validation evidence", f"Harbor {ok}/{total}, lint clean, mutation scores, all logs"),
+             ("Technical explanation", "TECHNICAL.md: design, models, limits"),
+             ("Walkthrough demo", "video/walkthrough.mp4")]
+    for j, (t, d) in enumerate(items):
+        y = 1.42 + j * 0.76
+        txt(box(sl, L, y + 0.04, 0.34, 0.34, fill=BLUE, shape=MSO_SHAPE.OVAL), [("✓", 11, True, WHITE)],
+            align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, margin=0)
+        label(sl, L + 0.45, y - 0.02, 3.6, 0.3, [(t, 11, True, INK)])
+        label(sl, L + 0.45, y + 0.27, 3.6, 0.42, [(d, 8.5, False, MUTED)])
+    short = {"choice-type": "Choice prefix matching", "completion-desc": "Completion descriptions",
+             "environment-var": "Env snapshot context manager", "group-command": "Group command aliases",
+             "result-stdout": "Result stdout/stderr lines"}
+    rows = [(next(n for p, n in short.items() if k.startswith("click-" + p)), str(v["feature_tests"]), f'{v["mutants_killed"]}/{v["mutants"]}',
+             f'{harbor[k]["nop"]["reward"]:.1f}', f'{harbor[k]["oracle"]["reward"]:.1f}')
+            for k, v in sorted(summary.items())]
+    tbl = sl.shapes.add_table(len(rows) + 1, 5, Inches(4.55), Inches(1.42), Inches(5.05), Inches(3.3)).table
+    for c, wd in enumerate([2.45, 0.6, 0.7, 0.62, 0.68]):
+        tbl.columns[c].width = Inches(wd)
+    for r, vals in enumerate([("Task", "Tests", "Mutants", "nop", "oracle")] + rows):
+        for c, v in enumerate(vals):
+            cell = tbl.cell(r, c)
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = INK if r == 0 else (TINT_B if r % 2 else WHITE)
+            good = r and c >= 3
+            txt(cell, [(v, 9, r == 0 or good, WHITE if r == 0 else (BLUE if good else INK))],
+                align=PP_ALIGN.LEFT if c == 0 else PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, margin=0.06)
+    label(sl, 4.55, 4.8, 5.05, 0.4, [("nop = no changes (must score 0.0); oracle = reference patch (must score 1.0)",
+                                      8.5, False, MUTED)])
 
     prs.save(out)
     print(out)

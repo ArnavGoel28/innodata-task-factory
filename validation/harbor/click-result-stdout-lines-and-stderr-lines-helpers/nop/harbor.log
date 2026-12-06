@@ -1,4 +1,4 @@
-  1/1 Mean: 0.000 ---------------------------------------- 0:00:30 0:00:00
+  1/1 Mean: 0.000 ---------------------------------------- 0:00:32 0:00:00
 adhoc • nop
 ┌────────┬────────────┬───────┐
 │ Trials │ Exceptions │  Mean │
@@ -13,13 +13,13 @@ adhoc • nop
 └────────┴───────┘
 
 Job Info
-Total runtime: 31s
+Total runtime: 32s
 Results written to 
 validation\harbor\click-result-stdout-lines-and-stderr-lines-helpers\nop\2026-1
-2-06__23-16-18\result.json
+2-06__23-36-26\result.json
 Inspect results by running `harbor view 
 validation\harbor\click-result-stdout-lines-and-stderr-lines-helpers\nop`
 Share results by running `harbor upload 
 validation\harbor\click-result-stdout-lines-and-stderr-lines-helpers\nop\2026-1
-2-06__23-16-18`
+2-06__23-36-26`
 

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks\\click-result-stdout-lines-and-stderr-lines-helpers"
+    },
+    "trial_name": "click-result-stdout-lines-and-st__FjbZuwi",
+    "trials_dir": "validation\\harbor\\click-result-stdout-lines-and-stderr-lines-helpers\\oracle\\2026-12-06__23-37-21",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "090d30a8-f30f-4efe-ba6d-97fd8816aaf0"
+}

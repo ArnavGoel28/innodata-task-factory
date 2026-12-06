@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-06__23-31-56",
+    "jobs_dir": "validation\\harbor\\click-completion-descriptions-for-choice-values-via-dict\\oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "tasks\\click-completion-descriptions-for-choice-values-via-dict"
+        }
+    ]
+}

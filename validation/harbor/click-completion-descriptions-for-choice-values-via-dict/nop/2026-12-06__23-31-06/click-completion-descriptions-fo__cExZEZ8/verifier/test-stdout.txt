@@ -1,0 +1,144 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+FFFFFFF................................................................. [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+...........................................sssssssssssssssssssss........ [ 64%]
+..........ss............................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+..............s......................................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+..................                                                       [100%]
+=================================== FAILURES ===================================
+___________________ test_mapping_descriptions_in_completion ____________________
+
+    def test_mapping_descriptions_in_completion():
+        choice = click.Choice({"red": "The red one", "green": "The green one"})
+        items = _complete(choice)
+>       assert [(i.value, i.help) for i in items] == [
+            ("red", "The red one"),
+            ("green", "The green one"),
+        ]
+E       AssertionError: assert [('red', None...green', None)] == [('red', 'The...e green one')]
+E         
+E         At index 0 diff: ('red', None) != ('red', 'The red one')
+E         Use -v to get more diff
+
+tests/test_feature_task.py:16: AssertionError
+__________________________ test_mapping_prefix_filter __________________________
+
+    def test_mapping_prefix_filter():
+        choice = click.Choice({"red": "R", "green": "G", "grey": "Y"})
+        items = _complete(choice, "gr")
+>       assert [(i.value, i.help) for i in items] == [("green", "G"), ("grey", "Y")]
+E       AssertionError: assert [('green', No...'grey', None)] == [('green', 'G...('grey', 'Y')]
+E         
+E         At index 0 diff: ('green', None) != ('green', 'G')
+E         Use -v to get more diff
+
+tests/test_feature_task.py:28: AssertionError
+_______________ test_empty_and_none_description_leave_help_unset _______________
+
+    def test_empty_and_none_description_leave_help_unset():
+        choice = click.Choice({"a": "", "b": None, "c": "see"})
+        items = _complete(choice)
+>       assert [i.help for i in items] == [None, None, "see"]
+E       AssertionError: assert [None, None, None] == [None, None, 'see']
+E         
+E         At index 2 diff: None != 'see'
+E         Use -v to get more diff
+
+tests/test_feature_task.py:34: AssertionError
+_______________ test_case_insensitive_mapping_keeps_description ________________
+
+    def test_case_insensitive_mapping_keeps_description():
+        choice = click.Choice({"Alpha": "first", "Beta": "second"}, case_sensitive=False)
+        items = _complete(choice, "AL")
+>       assert [(i.value, i.help) for i in items] == [("alpha", "first")]
+E       AssertionError: assert [('alpha', None)] == [('alpha', 'first')]
+E         
+E         At index 0 diff: ('alpha', None) != ('alpha', 'first')
+E         Use -v to get more diff
+
+tests/test_feature_task.py:41: AssertionError
+_______________________ test_enum_keys_with_descriptions _______________________
+
+    def test_enum_keys_with_descriptions():
+        class Color(enum.Enum):
+            RED = 1
+            BLUE = 2
+    
+        choice = click.Choice({Color.RED: "warm", Color.BLUE: "cool"})
+        items = _complete(choice)
+>       assert [(i.value, i.help) for i in items] == [("RED", "warm"), ("BLUE", "cool")]
+E       AssertionError: assert [('RED', None...'BLUE', None)] == [('RED', 'war...LUE', 'cool')]
+E         
+E         At index 0 diff: ('RED', None) != ('RED', 'warm')
+E         Use -v to get more diff
+
+tests/test_feature_task.py:51: AssertionError
+______________________ test_to_info_dict_lists_only_keys _______________________
+
+    def test_to_info_dict_lists_only_keys():
+        choice = click.Choice({"a": "A desc", "b": "B desc"})
+        info = choice.to_info_dict()
+        assert info["choices"] == ("a", "b")
+        assert "A desc" not in str(info)
+>       assert _complete(choice)[0].help == "A desc"
+E       AssertionError: assert None == 'A desc'
+E        +  where None = <click.shell_completion.CompletionItem object at 0x7134a5d4b480>.help
+
+tests/test_feature_task.py:60: AssertionError
+____________________ test_mapping_conversion_and_zsh_output ____________________
+
+    def test_mapping_conversion_and_zsh_output():
+        from click.shell_completion import ZshComplete
+    
+        @click.command()
+        @click.option("--mode", type=click.Choice({"fast": "Quick run", "slow": ""}))
+        def cli(mode):
+            pass
+    
+        comp = ZshComplete(cli, {}, "cli", "_CLI_COMPLETE")
+        items = comp.get_completions(["--mode"], "")
+>       assert [(i.value, i.help) for i in items] == [("fast", "Quick run"), ("slow", None)]
+E       AssertionError: assert [('fast', Non...'slow', None)] == [('fast', 'Qu...'slow', None)]
+E         
+E         At index 0 diff: ('fast', None) != ('fast', 'Quick run')
+E         Use -v to get more diff
+
+tests/test_feature_task.py:73: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_feature_task.py::test_mapping_descriptions_in_completion - ...
+FAILED tests/test_feature_task.py::test_mapping_prefix_filter - AssertionErro...
+FAILED tests/test_feature_task.py::test_empty_and_none_description_leave_help_unset
+FAILED tests/test_feature_task.py::test_case_insensitive_mapping_keeps_description
+FAILED tests/test_feature_task.py::test_enum_keys_with_descriptions - Asserti...
+FAILED tests/test_feature_task.py::test_to_info_dict_lists_only_keys - Assert...
+FAILED tests/test_feature_task.py::test_mapping_conversion_and_zsh_output - A...
+7 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.40s
+reward=0.0 f2p=0/7 p2p_failed=0

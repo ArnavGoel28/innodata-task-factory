@@ -1,0 +1,18 @@
+{
+    "job_name": "2026-12-06__23-36-26",
+    "jobs_dir": "validation\\harbor\\click-result-stdout-lines-and-stderr-lines-helpers\\nop",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks\\click-result-stdout-lines-and-stderr-lines-helpers"
+        }
+    ]
+}

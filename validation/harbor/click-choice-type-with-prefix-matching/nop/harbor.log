@@ -1,4 +1,4 @@
-  1/1 Mean: 0.000 ---------------------------------------- 0:00:33 0:00:00
+  1/1 Mean: 0.000 ---------------------------------------- 0:00:44 0:00:00
 adhoc • nop
 ┌────────┬────────────┬───────┐
 │ Trials │ Exceptions │  Mean │
@@ -13,13 +13,13 @@ adhoc • nop
 └────────┴───────┘
 
 Job Info
-Total runtime: 33s
+Total runtime: 45s
 Results written to 
-validation\harbor\click-choice-type-with-prefix-matching\nop\2026-12-06__23-09-
-35\result.json
+validation\harbor\click-choice-type-with-prefix-matching\nop\2026-12-06__23-29-
+08\result.json
 Inspect results by running `harbor view 
 validation\harbor\click-choice-type-with-prefix-matching\nop`
 Share results by running `harbor upload 
-validation\harbor\click-choice-type-with-prefix-matching\nop\2026-12-06__23-09-
-35`
+validation\harbor\click-choice-type-with-prefix-matching\nop\2026-12-06__23-29-
+08`
 

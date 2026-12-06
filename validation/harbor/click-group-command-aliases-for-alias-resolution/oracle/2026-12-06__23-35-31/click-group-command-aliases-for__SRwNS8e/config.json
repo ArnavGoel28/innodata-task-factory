@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks\\click-group-command-aliases-for-alias-resolution"
+    },
+    "trial_name": "click-group-command-aliases-for__SRwNS8e",
+    "trials_dir": "validation\\harbor\\click-group-command-aliases-for-alias-resolution\\oracle\\2026-12-06__23-35-31",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "c024a648-996c-4e13-95c5-d9ad05ada9f6"
+}
