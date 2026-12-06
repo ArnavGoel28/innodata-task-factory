@@ -1,0 +1,51 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..9be3ee4 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -353,6 +353,10 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+     :param case_sensitive: Set to false to make choices case
+         insensitive. Defaults to true.
+ 
++    .. versionchanged:: 8.6
++        ``choices`` may be a mapping of ``{value: description}``. The
++        descriptions are shown as help text by shell completion.
++
+     .. versionchanged:: 8.4.0
+         Now generic in the choice value type. Parameterize with the type of
+         the choice values (``Choice[HashType]`` for an enum, ``Choice[str]``
+@@ -376,6 +380,9 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+         self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True
+     ) -> None:
+         self.choices = tuple(choices)
++        self._descriptions: dict[t.Any, str | None] = (
++            dict(choices) if isinstance(choices, cabc.Mapping) else {}
++        )
+         self.case_sensitive = case_sensitive
+ 
+     def to_info_dict(self) -> ChoiceInfoDict[_ValueT_co]:
+@@ -505,14 +512,21 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+         """
+         from click.shell_completion import CompletionItem
+ 
+-        str_choices = [self.normalize_choice(choice, ctx) for choice in self.choices]
++        str_choices = [
++            (self.normalize_choice(choice, ctx), choice) for choice in self.choices
++        ]
+         if self.case_sensitive:
+-            matched = (c for c in str_choices if c.startswith(incomplete))
++            matched = [(c, o) for c, o in str_choices if c.startswith(incomplete)]
+         else:
+             incomplete = incomplete.lower()
+-            matched = (c for c in str_choices if c.lower().startswith(incomplete))
++            matched = [
++                (c, o) for c, o in str_choices if c.lower().startswith(incomplete)
++            ]
+ 
+-        return [CompletionItem(c) for c in matched]
++        return [
++            CompletionItem(c, help=self._descriptions.get(o) or None)
++            for c, o in matched
++        ]
+ 
+ 
+ class DateTimeInfoDict(ParamTypeInfoDict):

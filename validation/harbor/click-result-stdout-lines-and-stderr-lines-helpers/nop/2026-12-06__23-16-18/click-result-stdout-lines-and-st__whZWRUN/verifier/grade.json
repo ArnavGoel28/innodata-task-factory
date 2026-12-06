@@ -1,0 +1,23 @@
+{
+  "reward": 0.0,
+  "fail_to_pass": {
+    "tests/test_feature_task.py::test_assert_output_contains_fails_with_full_output": "failed",
+    "tests/test_feature_task.py::test_assert_output_contains_passes": "failed",
+    "tests/test_feature_task.py::test_crlf_normalized_and_no_trailing_empty": "failed",
+    "tests/test_feature_task.py::test_empty_output_gives_empty_lists": "failed",
+    "tests/test_feature_task.py::test_output_lines_mixed_order": "failed",
+    "tests/test_feature_task.py::test_stderr_lines": "failed",
+    "tests/test_feature_task.py::test_stdout_lines": "failed"
+  },
+  "pass_to_pass_failed": [],
+  "pass_to_pass_total": 2459,
+  "feature_results": {
+    "tests/test_feature_task.py::test_stdout_lines": "failed",
+    "tests/test_feature_task.py::test_stderr_lines": "failed",
+    "tests/test_feature_task.py::test_output_lines_mixed_order": "failed",
+    "tests/test_feature_task.py::test_empty_output_gives_empty_lists": "failed",
+    "tests/test_feature_task.py::test_crlf_normalized_and_no_trailing_empty": "failed",
+    "tests/test_feature_task.py::test_assert_output_contains_passes": "failed",
+    "tests/test_feature_task.py::test_assert_output_contains_fails_with_full_output": "failed"
+  }
+}

@@ -1,0 +1,18 @@
+{
+    "job_name": "2026-12-06__23-14-40",
+    "jobs_dir": "validation\\harbor\\click-group-command-aliases-for-alias-resolution\\nop",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks\\click-group-command-aliases-for-alias-resolution"
+        }
+    ]
+}

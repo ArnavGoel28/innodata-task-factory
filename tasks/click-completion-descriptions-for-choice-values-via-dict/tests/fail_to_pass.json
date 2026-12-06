@@ -1,0 +1,9 @@
+[
+ "tests/test_feature_task.py::test_case_insensitive_mapping_keeps_description",
+ "tests/test_feature_task.py::test_empty_and_none_description_leave_help_unset",
+ "tests/test_feature_task.py::test_enum_keys_with_descriptions",
+ "tests/test_feature_task.py::test_mapping_conversion_and_zsh_output",
+ "tests/test_feature_task.py::test_mapping_descriptions_in_completion",
+ "tests/test_feature_task.py::test_mapping_prefix_filter",
+ "tests/test_feature_task.py::test_to_info_dict_lists_only_keys"
+]

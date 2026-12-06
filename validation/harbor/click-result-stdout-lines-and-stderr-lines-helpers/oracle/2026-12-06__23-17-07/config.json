@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-06__23-17-07",
+    "jobs_dir": "validation\\harbor\\click-result-stdout-lines-and-stderr-lines-helpers\\oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "tasks\\click-result-stdout-lines-and-stderr-lines-helpers"
+        }
+    ]
+}

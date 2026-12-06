@@ -1,0 +1,26 @@
+  1/1 Mean: 1.000 ---------------------------------------- 0:00:34 0:00:00
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 34s
+Results written to 
+validation\harbor\click-completion-descriptions-for-choice-values-via-dict\orac
+le\2026-12-06__23-12-10\result.json
+Inspect results by running `harbor view 
+validation\harbor\click-completion-descriptions-for-choice-values-via-dict\orac
+le`
+Share results by running `harbor upload 
+validation\harbor\click-completion-descriptions-for-choice-values-via-dict\orac
+le\2026-12-06__23-12-10`
+

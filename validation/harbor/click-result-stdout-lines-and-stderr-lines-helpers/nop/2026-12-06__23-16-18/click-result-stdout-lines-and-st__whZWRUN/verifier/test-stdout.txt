@@ -1,0 +1,118 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+FFFFFFF................................................................. [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+...........................................sssssssssssssssssssss........ [ 64%]
+..........ss............................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+..............s......................................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+..................                                                       [100%]
+=================================== FAILURES ===================================
+______________________________ test_stdout_lines _______________________________
+
+    def test_stdout_lines():
+        result = CliRunner().invoke(cli)
+>       assert result.stdout_lines == ["out1", "", "out2"]
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'stdout_lines'. Did you mean: 'stdout_bytes'?
+
+tests/test_feature_task.py:16: AttributeError
+______________________________ test_stderr_lines _______________________________
+
+    def test_stderr_lines():
+        result = CliRunner().invoke(cli)
+>       assert result.stderr_lines == ["err1"]
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'stderr_lines'. Did you mean: 'stderr_bytes'?
+
+tests/test_feature_task.py:21: AttributeError
+________________________ test_output_lines_mixed_order _________________________
+
+    def test_output_lines_mixed_order():
+        result = CliRunner().invoke(cli)
+>       assert result.output_lines == ["out1", "err1", "", "out2"]
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'output_lines'. Did you mean: 'output_bytes'?
+
+tests/test_feature_task.py:26: AttributeError
+_____________________ test_empty_output_gives_empty_lists ______________________
+
+    def test_empty_output_gives_empty_lists():
+        @click.command()
+        def quiet():
+            pass
+    
+        result = CliRunner().invoke(quiet)
+>       assert result.output_lines == []
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'output_lines'. Did you mean: 'output_bytes'?
+
+tests/test_feature_task.py:35: AttributeError
+__________________ test_crlf_normalized_and_no_trailing_empty __________________
+
+    def test_crlf_normalized_and_no_trailing_empty():
+        @click.command()
+        def crlf():
+            click.echo("a\r\nb\r\n", nl=False)
+    
+        result = CliRunner().invoke(crlf)
+>       assert result.stdout_lines == ["a", "b"]
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'stdout_lines'. Did you mean: 'stdout_bytes'?
+
+tests/test_feature_task.py:46: AttributeError
+______________________ test_assert_output_contains_passes ______________________
+
+    def test_assert_output_contains_passes():
+        result = CliRunner().invoke(cli)
+>       assert result.assert_output_contains("out2") is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_output_contains'
+
+tests/test_feature_task.py:52: AttributeError
+______________ test_assert_output_contains_fails_with_full_output ______________
+
+    def test_assert_output_contains_fails_with_full_output():
+        result = CliRunner().invoke(cli)
+        with pytest.raises(AssertionError) as exc_info:
+>           result.assert_output_contains("missing")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_output_contains'
+
+tests/test_feature_task.py:59: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_feature_task.py::test_stdout_lines - AttributeError: 'Resul...
+FAILED tests/test_feature_task.py::test_stderr_lines - AttributeError: 'Resul...
+FAILED tests/test_feature_task.py::test_output_lines_mixed_order - AttributeE...
+FAILED tests/test_feature_task.py::test_empty_output_gives_empty_lists - Attr...
+FAILED tests/test_feature_task.py::test_crlf_normalized_and_no_trailing_empty
+FAILED tests/test_feature_task.py::test_assert_output_contains_passes - Attri...
+FAILED tests/test_feature_task.py::test_assert_output_contains_fails_with_full_output
+7 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.76s
+reward=0.0 f2p=0/7 p2p_failed=0

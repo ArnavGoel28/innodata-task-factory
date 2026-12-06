@@ -1,0 +1,72 @@
+{
+  "click-choice-type-with-prefix-matching": {
+    "nop": {
+      "reward": 0.0,
+      "expected": 0.0,
+      "ok": true,
+      "exit_code": 0
+    },
+    "oracle": {
+      "reward": 1.0,
+      "expected": 1.0,
+      "ok": true,
+      "exit_code": 0
+    }
+  },
+  "click-completion-descriptions-for-choice-values-via-dict": {
+    "nop": {
+      "reward": 0.0,
+      "expected": 0.0,
+      "ok": true,
+      "exit_code": 0
+    },
+    "oracle": {
+      "reward": 1.0,
+      "expected": 1.0,
+      "ok": true,
+      "exit_code": 0
+    }
+  },
+  "click-environment-variable-snapshot-context-manager-in-c": {
+    "nop": {
+      "reward": 0.0,
+      "expected": 0.0,
+      "ok": true,
+      "exit_code": 0
+    },
+    "oracle": {
+      "reward": 1.0,
+      "expected": 1.0,
+      "ok": true,
+      "exit_code": 0
+    }
+  },
+  "click-group-command-aliases-for-alias-resolution": {
+    "nop": {
+      "reward": 0.0,
+      "expected": 0.0,
+      "ok": true,
+      "exit_code": 0
+    },
+    "oracle": {
+      "reward": 1.0,
+      "expected": 1.0,
+      "ok": true,
+      "exit_code": 0
+    }
+  },
+  "click-result-stdout-lines-and-stderr-lines-helpers": {
+    "nop": {
+      "reward": 0.0,
+      "expected": 0.0,
+      "ok": true,
+      "exit_code": 0
+    },
+    "oracle": {
+      "reward": 1.0,
+      "expected": 1.0,
+      "ok": true,
+      "exit_code": 0
+    }
+  }
+}

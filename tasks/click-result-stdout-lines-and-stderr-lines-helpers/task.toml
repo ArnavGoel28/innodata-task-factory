@@ -1,0 +1,25 @@
+schema_version = "1.4"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+
+[metadata]
+title = "Result.stdout_lines and stderr_lines helpers"
+area = "the CliRunner testing utilities"
+repository = "pallets/click"
+repository_url = "https://github.com/pallets/click.git"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_ref = "8.5.1"
+language = "python"
+test_runner = "pytest"
+license = "BSD-3-Clause"
+task_type = "feature"
+generator = "innodata-task-factory"
+model = "sonnet"
+
+[verifier]
+timeout_sec = 900.0
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0

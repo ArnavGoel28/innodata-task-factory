@@ -1,0 +1,12 @@
+[
+ "tests/test_feature_task.py::test_ambiguous_prefix_message",
+ "tests/test_feature_task.py::test_case_insensitive_prefix",
+ "tests/test_feature_task.py::test_cli_integration",
+ "tests/test_feature_task.py::test_disabled_by_default",
+ "tests/test_feature_task.py::test_empty_string_not_a_prefix",
+ "tests/test_feature_task.py::test_enum_choices_return_original",
+ "tests/test_feature_task.py::test_exact_match_wins_over_longer_choices",
+ "tests/test_feature_task.py::test_no_match_gives_invalid_choice",
+ "tests/test_feature_task.py::test_to_info_dict",
+ "tests/test_feature_task.py::test_unique_prefix_converts"
+]

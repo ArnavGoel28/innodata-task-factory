@@ -1,0 +1,23 @@
+{
+  "reward": 1.0,
+  "fail_to_pass": {
+    "tests/test_feature_task.py::test_case_insensitive_mapping_keeps_description": "passed",
+    "tests/test_feature_task.py::test_empty_and_none_description_leave_help_unset": "passed",
+    "tests/test_feature_task.py::test_enum_keys_with_descriptions": "passed",
+    "tests/test_feature_task.py::test_mapping_conversion_and_zsh_output": "passed",
+    "tests/test_feature_task.py::test_mapping_descriptions_in_completion": "passed",
+    "tests/test_feature_task.py::test_mapping_prefix_filter": "passed",
+    "tests/test_feature_task.py::test_to_info_dict_lists_only_keys": "passed"
+  },
+  "pass_to_pass_failed": [],
+  "pass_to_pass_total": 2459,
+  "feature_results": {
+    "tests/test_feature_task.py::test_mapping_descriptions_in_completion": "passed",
+    "tests/test_feature_task.py::test_mapping_prefix_filter": "passed",
+    "tests/test_feature_task.py::test_empty_and_none_description_leave_help_unset": "passed",
+    "tests/test_feature_task.py::test_case_insensitive_mapping_keeps_description": "passed",
+    "tests/test_feature_task.py::test_enum_keys_with_descriptions": "passed",
+    "tests/test_feature_task.py::test_to_info_dict_lists_only_keys": "passed",
+    "tests/test_feature_task.py::test_mapping_conversion_and_zsh_output": "passed"
+  }
+}

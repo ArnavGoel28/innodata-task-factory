@@ -1,0 +1,9 @@
+[
+ "tests/test_feature_task.py::test_alias_collisions_raise_value_error",
+ "tests/test_feature_task.py::test_alias_in_chain_mode",
+ "tests/test_feature_task.py::test_alias_invokes_command_with_canonical_names",
+ "tests/test_feature_task.py::test_alias_unknown_command_raises_key_error",
+ "tests/test_feature_task.py::test_get_command_and_list_commands",
+ "tests/test_feature_task.py::test_help_lists_aliases",
+ "tests/test_feature_task.py::test_resolve_command_returns_canonical_name"
+]

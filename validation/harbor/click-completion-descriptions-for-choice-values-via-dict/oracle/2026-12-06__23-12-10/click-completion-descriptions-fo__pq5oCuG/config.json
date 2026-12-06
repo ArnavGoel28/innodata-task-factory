@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks\\click-completion-descriptions-for-choice-values-via-dict"
+    },
+    "trial_name": "click-completion-descriptions-fo__pq5oCuG",
+    "trials_dir": "validation\\harbor\\click-completion-descriptions-for-choice-values-via-dict\\oracle\\2026-12-06__23-12-10",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "c73c21d4-eea6-4092-b59c-b38f59354477"
+}

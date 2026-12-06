@@ -1,0 +1,73 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..be39df4 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1749,6 +1749,8 @@ class Group(Command):
+ 
+         #: The registered subcommands by their exported names.
+         self.commands = commands
++        #: Maps each alias to the canonical name of its command.
++        self._aliases: dict[str, str] = {}
+ 
+         if no_args_is_help is None:
+             no_args_is_help = not invoke_without_command
+@@ -1960,8 +1962,39 @@ class Group(Command):
+         """Given a context and a command name, this returns a :class:`Command`
+         object if it exists or returns ``None``.
+         """
++        if cmd_name not in self.commands:
++            cmd_name = self._aliases.get(cmd_name, cmd_name)
++
+         return self.commands.get(cmd_name)
+ 
++    def alias(self, name: str, *aliases: str) -> None:
++        """Register extra names for an existing subcommand.
++
++        Aliases resolve to the command, but ``info_name``, ``command_path``
++        and :meth:`list_commands` use the canonical name. The help listing
++        shows the aliases after the name, like ``remove (rm, delete)``.
++
++        :param name: Name of a registered command.
++        :param aliases: Additional names to resolve to that command.
++        :raises KeyError: If ``name`` is not a registered command.
++        :raises ValueError: If an alias is already a command or alias.
++
++        .. versionadded:: 8.6
++        """
++        if name not in self.commands:
++            raise KeyError(name)
++
++        seen: set[str] = set()
++
++        for alias in aliases:
++            if alias in self.commands or alias in self._aliases or alias in seen:
++                raise ValueError(f"{alias!r} is already a command or alias.")
++
++            seen.add(alias)
++
++        for alias in aliases:
++            self._aliases[alias] = name
++
+     def list_commands(self, ctx: Context) -> list[str]:
+         """Returns a list of subcommand names in the order they should appear."""
+         return sorted(self.commands)
+@@ -1988,7 +2021,9 @@ class Group(Command):
+             if cmd.hidden:
+                 continue
+ 
+-            commands.append((subcommand, cmd))
++            aliases = [a for a, c in self._aliases.items() if c == subcommand]
++            label = f"{subcommand} ({', '.join(aliases)})" if aliases else subcommand
++            commands.append((label, cmd))
+ 
+         # allow for 3 times the default spacing
+         if len(commands):
+@@ -2109,6 +2144,8 @@ class Group(Command):
+             if _split_opt(cmd_name)[0]:
+                 self.parse_args(ctx, args)
+             raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
++        if cmd_name not in self.commands:
++            cmd_name = self._aliases.get(cmd_name, cmd_name)
+         return cmd_name if cmd else None, cmd, args[1:]
+ 
+     def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:

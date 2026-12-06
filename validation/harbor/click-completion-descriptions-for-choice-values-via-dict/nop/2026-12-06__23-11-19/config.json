@@ -1,0 +1,18 @@
+{
+    "job_name": "2026-12-06__23-11-19",
+    "jobs_dir": "validation\\harbor\\click-completion-descriptions-for-choice-values-via-dict\\nop",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks\\click-completion-descriptions-for-choice-values-via-dict"
+        }
+    ]
+}

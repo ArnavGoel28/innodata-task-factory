@@ -1,0 +1,23 @@
+{
+  "reward": 0.0,
+  "fail_to_pass": {
+    "tests/test_feature_task.py::test_alias_collisions_raise_value_error": "failed",
+    "tests/test_feature_task.py::test_alias_in_chain_mode": "failed",
+    "tests/test_feature_task.py::test_alias_invokes_command_with_canonical_names": "failed",
+    "tests/test_feature_task.py::test_alias_unknown_command_raises_key_error": "failed",
+    "tests/test_feature_task.py::test_get_command_and_list_commands": "failed",
+    "tests/test_feature_task.py::test_help_lists_aliases": "failed",
+    "tests/test_feature_task.py::test_resolve_command_returns_canonical_name": "failed"
+  },
+  "pass_to_pass_failed": [],
+  "pass_to_pass_total": 2459,
+  "feature_results": {
+    "tests/test_feature_task.py::test_alias_invokes_command_with_canonical_names": "failed",
+    "tests/test_feature_task.py::test_get_command_and_list_commands": "failed",
+    "tests/test_feature_task.py::test_resolve_command_returns_canonical_name": "failed",
+    "tests/test_feature_task.py::test_help_lists_aliases": "failed",
+    "tests/test_feature_task.py::test_alias_unknown_command_raises_key_error": "failed",
+    "tests/test_feature_task.py::test_alias_collisions_raise_value_error": "failed",
+    "tests/test_feature_task.py::test_alias_in_chain_mode": "failed"
+  }
+}

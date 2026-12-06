@@ -1,0 +1,15 @@
+{
+  "reward": 0.0,
+  "fail_to_pass": {
+    "tests/test_feature_task.py::test_isolated_environ_basic": "failed",
+    "tests/test_feature_task.py::test_isolated_environ_removal": "failed",
+    "tests/test_feature_task.py::test_isolated_environ_restores_on_exception": "failed"
+  },
+  "pass_to_pass_failed": [],
+  "pass_to_pass_total": 2459,
+  "feature_results": {
+    "tests/test_feature_task.py::test_isolated_environ_basic": "failed",
+    "tests/test_feature_task.py::test_isolated_environ_removal": "failed",
+    "tests/test_feature_task.py::test_isolated_environ_restores_on_exception": "failed"
+  }
+}

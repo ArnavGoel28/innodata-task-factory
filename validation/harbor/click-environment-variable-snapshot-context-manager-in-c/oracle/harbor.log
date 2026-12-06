@@ -1,0 +1,26 @@
+  1/1 Mean: 1.000 ---------------------------------------- 0:00:33 0:00:00
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 33s
+Results written to 
+validation\harbor\click-environment-variable-snapshot-context-manager-in-c\orac
+le\2026-12-06__23-13-49\result.json
+Inspect results by running `harbor view 
+validation\harbor\click-environment-variable-snapshot-context-manager-in-c\orac
+le`
+Share results by running `harbor upload 
+validation\harbor\click-environment-variable-snapshot-context-manager-in-c\orac
+le\2026-12-06__23-13-49`
+

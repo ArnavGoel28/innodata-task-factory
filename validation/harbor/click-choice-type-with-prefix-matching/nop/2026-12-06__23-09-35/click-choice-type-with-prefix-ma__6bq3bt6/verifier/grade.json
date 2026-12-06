@@ -1,0 +1,29 @@
+{
+  "reward": 0.0,
+  "fail_to_pass": {
+    "tests/test_feature_task.py::test_ambiguous_prefix_message": "failed",
+    "tests/test_feature_task.py::test_case_insensitive_prefix": "failed",
+    "tests/test_feature_task.py::test_cli_integration": "failed",
+    "tests/test_feature_task.py::test_disabled_by_default": "failed",
+    "tests/test_feature_task.py::test_empty_string_not_a_prefix": "failed",
+    "tests/test_feature_task.py::test_enum_choices_return_original": "failed",
+    "tests/test_feature_task.py::test_exact_match_wins_over_longer_choices": "failed",
+    "tests/test_feature_task.py::test_no_match_gives_invalid_choice": "failed",
+    "tests/test_feature_task.py::test_to_info_dict": "failed",
+    "tests/test_feature_task.py::test_unique_prefix_converts": "failed"
+  },
+  "pass_to_pass_failed": [],
+  "pass_to_pass_total": 2459,
+  "feature_results": {
+    "tests/test_feature_task.py::test_unique_prefix_converts": "failed",
+    "tests/test_feature_task.py::test_exact_match_wins_over_longer_choices": "failed",
+    "tests/test_feature_task.py::test_ambiguous_prefix_message": "failed",
+    "tests/test_feature_task.py::test_no_match_gives_invalid_choice": "failed",
+    "tests/test_feature_task.py::test_disabled_by_default": "failed",
+    "tests/test_feature_task.py::test_case_insensitive_prefix": "failed",
+    "tests/test_feature_task.py::test_enum_choices_return_original": "failed",
+    "tests/test_feature_task.py::test_empty_string_not_a_prefix": "failed",
+    "tests/test_feature_task.py::test_to_info_dict": "failed",
+    "tests/test_feature_task.py::test_cli_integration": "failed"
+  }
+}

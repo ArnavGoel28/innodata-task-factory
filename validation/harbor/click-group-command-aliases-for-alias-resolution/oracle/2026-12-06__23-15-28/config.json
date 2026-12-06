@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-06__23-15-28",
+    "jobs_dir": "validation\\harbor\\click-group-command-aliases-for-alias-resolution\\oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "tasks\\click-group-command-aliases-for-alias-resolution"
+        }
+    ]
+}

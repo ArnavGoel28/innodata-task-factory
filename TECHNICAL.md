@@ -52,11 +52,24 @@ formatting vs. test tooling vs. completion). Titles of earlier tasks are fed bac
   2434 passed, 24 skipped, 0 failed.
 - **Search/replace edits instead of model-written diffs:** models produce unreliable hunk headers; exact
   text replacement plus `git diff` gives a patch that always applies.
+- **Whitespace-tolerant edit matching:** if a search block does not match exactly, it is matched line by line
+  ignoring indentation and trailing spaces, and only if that finds exactly one location. The result is still a
+  normal patch that must pass the full Docker validation, so this cannot let a wrong edit through.
+- **Free-tier limits:** at most 2 concurrent model calls; on 429/503 the call backs off 30-90 s (up to 6 tries)
+  and then fails loudly. Ideas are built in parallel because they are independent.
 - **One shared image per base commit** for validation, built from the same Dockerfile shipped in each task.
 
 ## Models and tools
 
-- Gemini (`gemini-4-argon` by default, `TASK_FACTORY_MODEL` to change) via `google-genai`.
+- Model backends (`TASK_FACTORY_BACKEND`): `api` = Gemini via `google-genai` (AI Studio key), `claude` = Claude
+  Code CLI in print mode with all tools disabled, `gemini-cli` = Gemini CLI. Each task's `task.toml` records the
+  model that generated it.
+- **What generated the submitted tasks:** 1 task by Gemini `gemini-3.5-flash-lite` (free tier), 4 tasks by Claude
+  Sonnet through the Claude Code CLI (`TASK_FACTORY_BACKEND=claude`, `TASK_FACTORY_MODEL=sonnet`).
+  Why the mix: the run started on `gemini-3.8-flash`, whose free tier allows 20 requests per model per day; that
+  quota and `gemini-3.7-flash`'s ran out, `gemini-3.6/3.5-flash` returned 503 (overloaded), and
+  `gemini-3.5-flash-lite` hit its quota after one accepted task. The factory resumed on Claude for the rest.
+  The full history, including the quota errors, is in `validation/factory-run-*.log`.
 - Harbor 0.25.0, Docker, Git, pytest 8.4.
 - The pipeline code was written with Claude Code (Anthropic) as a coding assistant.
 
@@ -67,6 +80,37 @@ formatting vs. test tooling vs. completion). Titles of earlier tasks are fed bac
 - `validation/harbor_results.json` and `validation/harbor/<task>/<agent>/harbor.log`: Harbor rewards and logs.
 - `work/factory-run.log` (copied to `validation/factory-run.log`): the full generation log, including
   rejected attempts and their reasons.
+
+## Results (submitted run, 2026-12-06)
+
+Base commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (click 8.5.1). Existing suite in the task image:
+2,434 passed, 24 skipped, 0 failed (2,459 collected test ids used as pass_to_pass).
+
+| Task | Area | Model | Feature tests | Mutants killed | Attempts | Harbor nop | Harbor oracle |
+|---|---|---|---|---|---|---|---|
+| click-choice-type-with-prefix-matching | parameter types | Claude Sonnet | 10 | 2/4 | 2 | 0.0 | 1.0 |
+| click-completion-descriptions-for-choice-values-via-dict | shell completion | Claude Sonnet | 7 | 2/3 | 3 | 0.0 | 1.0 |
+| click-group-command-aliases-for-alias-resolution | command groups / lifecycle | Claude Sonnet | 7 | 4/4 | 2 | 0.0 | 1.0 |
+| click-result-stdout-lines-and-stderr-lines-helpers | CliRunner testing utilities | Claude Sonnet | 7 | 0/0 (single hunk) | 1 | 0.0 | 1.0 |
+| click-environment-variable-snapshot-context-manager-in-c | CliRunner testing utilities | Gemini 3.5 flash-lite | 3 | 0/0 (single hunk) | 1 | 0.0 | 1.0 |
+
+**Harbor matrix: 10/10 checks matched** (`validation/harbor_results.json`, logs in `validation/harbor/`).
+In every oracle run all 2,459 existing tests passed; in every base run every feature test failed.
+
+Notes, stated plainly:
+- **Mutants 0/0:** a single-hunk patch has no partial mutant (removing its only hunk is the base commit, where
+  the feature tests are already shown to fail). Surviving mutants elsewhere are hunks the tests do not cover
+  (for example docs or `to_info_dict` additions).
+- **Two tasks share the CliRunner area.** The model shortened the area label in the second run, so the exact-string
+  area check did not match. The behaviours differ (an environment-snapshot context manager vs. output-line
+  helpers on `Result`), but both live in `testing.py`. The check now compares label prefixes.
+- **`local_base_reward` / `local_oracle_reward` in `tasks/summary.json` are not meaningful** (computed before the
+  fail_to_pass list exists, so they read 0.0). Harbor's rewards above are authoritative; the fields were removed
+  from the code after this run. The recorded file was left as produced.
+- **Rejections are part of the evidence:** `validation/factory-run-*.log` shows candidates rejected for edits that
+  did not match the source, patches that broke existing click tests (`test_light_imports`, `test_info_dict`),
+  feature tests that failed with the reference patch, and tests that already passed without the feature.
+- No task package was edited by hand.
 
 ## Known limitations
 

@@ -1,0 +1,91 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..b7bbed4 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -332,11 +332,13 @@ if t.TYPE_CHECKING:
+     class ChoiceInfoDict(ParamTypeInfoDict, t.Generic[_ValueT_co]):
+         choices: tuple[_ValueT_co, ...]
+         case_sensitive: bool
++        allow_prefix: bool
+ else:
+ 
+     class ChoiceInfoDict(ParamTypeInfoDict):
+         choices: tuple[t.Any, ...]
+         case_sensitive: bool
++        allow_prefix: bool
+ 
+ 
+ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+@@ -352,6 +354,11 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+ 
+     :param case_sensitive: Set to false to make choices case
+         insensitive. Defaults to true.
++    :param allow_prefix: Accept a value that is an unambiguous prefix of
++        exactly one choice. An exact match always wins. Defaults to false.
++
++    .. versionchanged:: 8.6
++        Added the ``allow_prefix`` parameter.
+ 
+     .. versionchanged:: 8.4.0
+         Now generic in the choice value type. Parameterize with the type of
+@@ -371,20 +378,31 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+ 
+     choices: tuple[_ValueT_co, ...]
+     case_sensitive: bool
++    allow_prefix: bool
+ 
+     def __init__(
+-        self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True
++        self,
++        choices: cabc.Iterable[_ValueT_co],
++        case_sensitive: bool = True,
++        allow_prefix: bool = False,
+     ) -> None:
+         self.choices = tuple(choices)
+         self.case_sensitive = case_sensitive
++        self.allow_prefix = allow_prefix
+ 
+     def to_info_dict(self) -> ChoiceInfoDict[_ValueT_co]:
+-        return {
++        info: ChoiceInfoDict[_ValueT_co] = {
+             "choices": self.choices,
+             "case_sensitive": self.case_sensitive,
+             **super().to_info_dict(),
+         }
+ 
++        # Only reported when enabled so the default info dict is unchanged.
++        if self.allow_prefix:
++            info["allow_prefix"] = True
++
++        return info
++
+     def _normalized_mapping(
+         self, ctx: Context | None = None
+     ) -> cabc.Mapping[_ValueT_co, str]:
+@@ -469,6 +487,26 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+                 if normalized == normed_value
+             )
+         except StopIteration:
++            if self.allow_prefix and normed_value:
++                matches = [
++                    original
++                    for original, normalized in normalized_mapping.items()
++                    if normalized.startswith(normed_value)
++                ]
++
++                if len(matches) == 1:
++                    return matches[0]
++
++                if matches:
++                    self.fail(
++                        _("{value!r} is ambiguous; could be: {choices}").format(
++                            value=value,
++                            choices=", ".join(normalized_mapping[m] for m in matches),
++                        ),
++                        param=param,
++                        ctx=ctx,
++                    )
++
+             self.fail(
+                 self.get_invalid_choice_message(value=value, ctx=ctx),
+                 param=param,

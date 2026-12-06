@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-06__23-10-27",
+    "jobs_dir": "validation\\harbor\\click-choice-type-with-prefix-matching\\oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "tasks\\click-choice-type-with-prefix-matching"
+        }
+    ]
+}

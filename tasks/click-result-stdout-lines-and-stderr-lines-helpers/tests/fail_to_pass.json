@@ -1,0 +1,9 @@
+[
+ "tests/test_feature_task.py::test_assert_output_contains_fails_with_full_output",
+ "tests/test_feature_task.py::test_assert_output_contains_passes",
+ "tests/test_feature_task.py::test_crlf_normalized_and_no_trailing_empty",
+ "tests/test_feature_task.py::test_empty_output_gives_empty_lists",
+ "tests/test_feature_task.py::test_output_lines_mixed_order",
+ "tests/test_feature_task.py::test_stderr_lines",
+ "tests/test_feature_task.py::test_stdout_lines"
+]

@@ -123,10 +123,13 @@ def ask_api(prompt, temperature):
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         raise RuntimeError("GEMINI_API_KEY is not set (needed for TASK_FACTORY_BACKEND=api)")
-    _client = _client or genai.Client(api_key=key)
+    # 5-minute cap per call (ms): a stalled request otherwise blocks its task forever.
+    _client = _client or genai.Client(api_key=key, http_options=types.HttpOptions(timeout=300_000))
     r = _client.models.generate_content(
         model=MODEL, contents=prompt,
-        config=types.GenerateContentConfig(response_mime_type="application/json", temperature=temperature),
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json", temperature=temperature,
+            thinking_config=types.ThinkingConfig(thinking_level=os.environ.get("TASK_FACTORY_THINKING", "low"))),
     )
     return r.text
 
@@ -164,14 +167,20 @@ def ask_claude(prompt, _temperature):
     return out["result"]
 
 
+# Free-tier quotas are per minute: cap concurrent model calls (TASK_FACTORY_CONCURRENCY, default 2).
+MODEL_SLOTS = threading.Semaphore(int(os.environ.get("TASK_FACTORY_CONCURRENCY", "2")))
+
+
 def ask(client, prompt, temperature=0.4):
     backend = {"api": ask_api, "gemini-cli": ask_cli, "claude": ask_claude}[BACKEND]
-    for attempt in range(3):
+    for attempt in range(6):
         try:
-            return parse_json(backend(prompt, temperature))
-        except Exception as e:  # network hiccup or malformed JSON: retry, then give up loudly
-            log(f"model call failed ({str(e)[:300]}); retry {attempt + 1}/3")
-            time.sleep(5)
+            with MODEL_SLOTS:
+                return parse_json(backend(prompt, temperature))
+        except Exception as e:  # quota, overload or malformed JSON: back off and retry, then give up loudly
+            busy = any(c in str(e) for c in ("429", "503", "RESOURCE_EXHAUSTED", "UNAVAILABLE"))
+            log(f"model call failed ({str(e)[:160]}); retry {attempt + 1}/6")
+            time.sleep(min(90, 30 * (attempt + 1)) if busy else 5)
     raise RuntimeError("model kept failing")
 
 
@@ -234,6 +243,30 @@ def is_novel(repo, idea):
 
 # ---------- building one candidate ----------
 
+def fuzzy_replace(text, search, replace):
+    """Exact match first; else match line by line ignoring indentation and trailing spaces,
+    shifting the replacement by the same indentation offset. Returns (new_text, count)."""
+    n = text.count(search)
+    if n:
+        return (text.replace(search, replace), 1) if n == 1 else (text, n)
+    lines, want = text.split("\n"), [l for l in search.strip("\n").split("\n")]
+    key = [l.strip() for l in want]
+    hits = [i for i in range(len(lines) - len(key) + 1)
+            if all(lines[i + k].strip() == key[k] for k in range(len(key)))]
+    if len(hits) != 1:
+        return text, len(hits)
+    i = hits[0]
+    indent = lambda s: len(s) - len(s.lstrip())
+    shift = indent(lines[i]) - indent(want[0])
+    fixed = [(" " * shift + l) if shift > 0 and l.strip() else (l[-shift:] if shift < 0 and l[:-shift].strip() == "" else l)
+             for l in replace.strip("\n").split("\n")]
+    return "\n".join(lines[:i] + fixed + lines[i + len(key):]), 1
+
+
+assert fuzzy_replace("a\n    x = 1\n    y\nb", "x = 1  \ny", "x = 2\ny") == ("a\n    x = 2\n    y\nb", 1)
+assert fuzzy_replace("x\nx", "x", "y")[1] == 2
+
+
 def make_patch(repo, commit, edits):
     """Apply search/replace edits on a clean worktree and return the git diff."""
     wt = Path(tempfile.mkdtemp(prefix="tf-wt-"))
@@ -248,10 +281,10 @@ def make_patch(repo, commit, edits):
             if not f.is_file() or not e["path"].startswith("src/click/"):
                 return None, f"edit targets a file outside src/click or missing: {e['path']}"
             text = f.read_text(encoding="utf-8")
-            n = text.count(e["search"])
+            new, n = fuzzy_replace(text, e["search"], e["replace"])
             if n != 1:
                 return None, f"search block occurs {n} times in {e['path']} (must be exactly once):\n{e['search'][:400]}"
-            f.write_text(text.replace(e["search"], e["replace"]), encoding="utf-8", newline="\n")
+            f.write_text(new, encoding="utf-8", newline="\n")
         diff = sh(["git", "-C", str(wt), "diff"]).stdout
         return (diff or None), (None if diff else "edits produced an empty diff")
     finally:
@@ -369,8 +402,6 @@ def validate(image, task_dir, patch):
         "fail_to_pass": sorted(feat_oracle),
         "feature_tests": len(feat_oracle),
         "pass_to_pass": oracle["pass_to_pass_total"],
-        "local_base_reward": base["reward"] if base else None,
-        "local_oracle_reward": oracle["reward"],
         "mutants": len(killed), "mutants_killed": sum(killed),
     }
     if killed and not any(killed):
@@ -435,7 +466,8 @@ def main():
         rounds += 1
         todo = []
         for idea in propose(client, digest, args.count, sorted(done)):
-            if idea["area"] in used_areas or idea["title"] in done:
+            # Areas are compared by their leading words: the model sometimes shortens the label.
+            if any(idea["area"][:25] == a[:25] for a in used_areas) or idea["title"] in done:
                 continue
             novel, taken = is_novel(repo, idea)
             if not novel:
@@ -456,7 +488,7 @@ def main():
                 except Exception as e:  # one broken idea must not lose the others
                     log(f"'{idea['title']}' crashed: {e}")
                     report = None
-                if report is None or len(summary) >= args.count or idea["area"] in used_areas:
+                if report is None or len(summary) >= args.count or any(idea["area"][:25] == a[:25] for a in used_areas):
                     log(f"dropped: {idea['title']}")
                     shutil.rmtree(task_dir, ignore_errors=True)
                     continue

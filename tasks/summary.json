@@ -1,0 +1,101 @@
+{
+  "click-environment-variable-snapshot-context-manager-in-c": {
+    "title": "Environment variable snapshot context manager in CliRunner",
+    "area": "the CliRunner testing utilities (src/click/testing.py)",
+    "fail_to_pass": [
+      "tests/test_feature_task.py::test_isolated_environ_basic",
+      "tests/test_feature_task.py::test_isolated_environ_removal",
+      "tests/test_feature_task.py::test_isolated_environ_restores_on_exception"
+    ],
+    "feature_tests": 3,
+    "pass_to_pass": 2459,
+    "local_base_reward": 0.0,
+    "local_oracle_reward": 0.0,
+    "mutants": 0,
+    "mutants_killed": 0,
+    "attempts": 1
+  },
+  "click-result-stdout-lines-and-stderr-lines-helpers": {
+    "title": "Result.stdout_lines and stderr_lines helpers",
+    "area": "the CliRunner testing utilities",
+    "fail_to_pass": [
+      "tests/test_feature_task.py::test_assert_output_contains_fails_with_full_output",
+      "tests/test_feature_task.py::test_assert_output_contains_passes",
+      "tests/test_feature_task.py::test_crlf_normalized_and_no_trailing_empty",
+      "tests/test_feature_task.py::test_empty_output_gives_empty_lists",
+      "tests/test_feature_task.py::test_output_lines_mixed_order",
+      "tests/test_feature_task.py::test_stderr_lines",
+      "tests/test_feature_task.py::test_stdout_lines"
+    ],
+    "feature_tests": 7,
+    "pass_to_pass": 2459,
+    "local_base_reward": 0.0,
+    "local_oracle_reward": 0.0,
+    "mutants": 0,
+    "mutants_killed": 0,
+    "attempts": 1
+  },
+  "click-choice-type-with-prefix-matching": {
+    "title": "Choice type with prefix matching",
+    "area": "parameter types and value validation",
+    "fail_to_pass": [
+      "tests/test_feature_task.py::test_ambiguous_prefix_message",
+      "tests/test_feature_task.py::test_case_insensitive_prefix",
+      "tests/test_feature_task.py::test_cli_integration",
+      "tests/test_feature_task.py::test_disabled_by_default",
+      "tests/test_feature_task.py::test_empty_string_not_a_prefix",
+      "tests/test_feature_task.py::test_enum_choices_return_original",
+      "tests/test_feature_task.py::test_exact_match_wins_over_longer_choices",
+      "tests/test_feature_task.py::test_no_match_gives_invalid_choice",
+      "tests/test_feature_task.py::test_to_info_dict",
+      "tests/test_feature_task.py::test_unique_prefix_converts"
+    ],
+    "feature_tests": 10,
+    "pass_to_pass": 2459,
+    "local_base_reward": 0.0,
+    "local_oracle_reward": 0.0,
+    "mutants": 4,
+    "mutants_killed": 2,
+    "attempts": 2
+  },
+  "click-group-command-aliases-for-alias-resolution": {
+    "title": "Group `command_aliases` for alias resolution",
+    "area": "context, command groups and command lifecycle",
+    "fail_to_pass": [
+      "tests/test_feature_task.py::test_alias_collisions_raise_value_error",
+      "tests/test_feature_task.py::test_alias_in_chain_mode",
+      "tests/test_feature_task.py::test_alias_invokes_command_with_canonical_names",
+      "tests/test_feature_task.py::test_alias_unknown_command_raises_key_error",
+      "tests/test_feature_task.py::test_get_command_and_list_commands",
+      "tests/test_feature_task.py::test_help_lists_aliases",
+      "tests/test_feature_task.py::test_resolve_command_returns_canonical_name"
+    ],
+    "feature_tests": 7,
+    "pass_to_pass": 2459,
+    "local_base_reward": 0.0,
+    "local_oracle_reward": 0.0,
+    "mutants": 4,
+    "mutants_killed": 4,
+    "attempts": 2
+  },
+  "click-completion-descriptions-for-choice-values-via-dict": {
+    "title": "Completion descriptions for Choice values via dict",
+    "area": "shell completion",
+    "fail_to_pass": [
+      "tests/test_feature_task.py::test_case_insensitive_mapping_keeps_description",
+      "tests/test_feature_task.py::test_empty_and_none_description_leave_help_unset",
+      "tests/test_feature_task.py::test_enum_keys_with_descriptions",
+      "tests/test_feature_task.py::test_mapping_conversion_and_zsh_output",
+      "tests/test_feature_task.py::test_mapping_descriptions_in_completion",
+      "tests/test_feature_task.py::test_mapping_prefix_filter",
+      "tests/test_feature_task.py::test_to_info_dict_lists_only_keys"
+    ],
+    "feature_tests": 7,
+    "pass_to_pass": 2459,
+    "local_base_reward": 0.0,
+    "local_oracle_reward": 0.0,
+    "mutants": 3,
+    "mutants_killed": 2,
+    "attempts": 3
+  }
+}

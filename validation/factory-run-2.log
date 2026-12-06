@@ -1,0 +1,20 @@
+﻿[22:53:17] base commit cf19179e8e2f: 2459 existing tests
+[22:53:28] model call failed (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}); retry 1/3
+[22:57:19] candidate: Delimited list parameter type for delimited values  [parameter types and value validation (src/click/types.py)]
+[22:57:19] candidate: Mutually exclusive options enforcement  [option and argument parsing behaviour (src/click/core.py, src/click/parser.py)]
+[22:57:19] candidate: Command categorization sections in group help formatting  [help page and usage formatting (src/click/formatting.py, src/click/core.py)]
+[22:57:19] candidate: Assertion helpers and JSON parsing on CliRunner Result  [the CliRunner testing utilities (src/click/testing.py)]
+[22:57:19] candidate: Programmatic completion script generation helper  [shell completion (src/click/shell_completion.py)]
+[22:57:19] skip 'Interactive menu selection helper choose': names already exist upstream ['choose']
+[22:57:19] candidate: Default fallback subcommand on command groups  [context, command groups and command lifecycle (src/click/core.py)]
+[22:57:19]   attempt 1: generating implementation and tests
+[22:57:19]   attempt 1: generating implementation and tests[22:57:19]   attempt 1: generating implementation and tests
+
+[22:57:19]   attempt 1: generating implementation and tests
+[22:57:19]   attempt 1: generating implementation and tests
+[22:57:19]   attempt 1: generating implementation and tests
+[22:57:20] model call failed (429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Q); retry 1/3
+[22:57:25] model call failed (429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Q); retry 2/3
+[22:57:30] model call failed (429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Q); retry 3/3
+[22:57:35] 'Assertion helpers and JSON parsing on CliRunner Result' crashed: model kept failing
+[22:57:35] dropped: Assertion helpers and JSON parsing on CliRunner Result

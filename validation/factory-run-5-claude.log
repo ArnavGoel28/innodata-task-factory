@@ -1,0 +1,31 @@
+﻿[23:02:27] base commit cf19179e8e2f: 2459 existing tests
+[23:02:48] candidate: Choice type with prefix matching  [parameter types and value validation]
+[23:02:48] candidate: Option `deprecated_alias` decls with warning  [option and argument parsing behaviour]
+[23:02:48] candidate: Command `help_sections` for grouping options under headings  [help page and usage formatting]
+[23:02:49] candidate: Result.stdout_lines and stderr_lines helpers  [the CliRunner testing utilities]
+[23:02:49] candidate: Completion descriptions for Choice values via dict  [shell completion]
+[23:02:49] candidate: prompt `max_attempts` limit  [terminal UI helpers such as prompt, confirm, style, echo]
+[23:02:49] candidate: Group `command_aliases` for alias resolution  [context, command groups and command lifecycle]
+[23:02:49]   attempt 1: generating implementation and tests[23:02:49]   attempt 1: generating implementation and tests
+
+[23:02:49]   attempt 1: generating implementation and tests
+[23:02:49]   attempt 1: generating implementation and tests
+[23:02:49]   attempt 1: generating implementation and tests
+[23:02:49]   attempt 1: generating implementation and tests
+[23:02:49]   attempt 1: generating implementation and tests
+[23:03:46] accepted: Result.stdout_lines and stderr_lines helpers: 7 feature tests, mutants killed 0/0
+[23:05:11]   rejected: the patch breaks existing tests: ['tests/test_info_dict.py::test_parameter[Choice ParamType]']
+[23:05:11]   attempt 2: generating implementation and tests
+[23:05:26]   rejected: feature tests fail WITH the reference patch: ['tests/test_feature_task.py::test_mapping_conversion_and_zsh_output']
+[23:05:26]   attempt 2: generating implementation and tests
+[23:05:58]   rejected: feature tests fail WITH the reference patch: ['tests/test_feature_task.py::test_help_lists_aliases']
+[23:05:58]   attempt 2: generating implementation and tests
+[23:06:52]   rejected: these feature tests already pass WITHOUT the feature, so they test nothing new: ['tests/test_feature_task.py::test_none_keeps_looping']
+[23:06:52]   attempt 2: generating implementation and tests
+[23:07:19]   rejected: these feature tests already pass WITHOUT the feature, so they test nothing new: ['tests/test_feature_task.py::test_sequence_still_has_no_help']
+[23:07:19]   attempt 3: generating implementation and tests
+[23:07:34] accepted: Choice type with prefix matching: 10 feature tests, mutants killed 2/4
+[23:08:15] accepted: Group `command_aliases` for alias resolution: 7 feature tests, mutants killed 4/4
+[23:09:02] accepted: Completion descriptions for Choice values via dict: 7 feature tests, mutants killed 2/3
+[23:09:22]   rejected: the patch breaks existing tests: ['tests/test_info_dict.py::test_parameter[Option]', 'tests/test_info_dict.py::test_parameter[Flag Option]', 'tests/test_info_dict.py::test_command[Command]', 'tests/te
+[23:09:22]   attempt 2: generating implementation and tests
