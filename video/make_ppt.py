@@ -202,33 +202,51 @@ def main(template, out):
     for i, (v, c) in enumerate(stats):
         stat(sl, L + i * (w + gap), 3.05, w, 1.5, v, c)
         hotspot(sl, L + i * (w + gap), 3.05, w, 1.5, *stat_links[i])
-    label(sl, L, 4.75, R - L, 0.4, [("Built for Innodata Track 1: 5 tasks, one starter repo, every task proven in Docker "
-                                     "before it is kept.", 10, False, MUTED)])
+    label(sl, L, 4.7, R - L, 0.5, [
+        ("RESEARCHED BEFORE BUILDING", 9, True, ORANGE),
+        ("3 starter repos compared, the Harbor 0.25 task format, all 17 click modules (12,706 lines, 442 public "
+         f"functions and classes) and its {p2p:,} existing tests.", 10, False, MUTED)])
 
     # 3. Opportunity: three cards, the USP isolated in orange (Von Restorff)
     sl = s[2]
     heading(shape(2, "Opportunity"), "Opportunity")
-    cols = [
-        ("How it is different", "Most generators stop at 'the model wrote a task'. We keep only what we can prove.",
-         ["Fails without the feature", "Passes with the reference patch", f"Keeps all {p2p:,} existing tests green",
-          "Catches partial implementations (mutation testing)"], BLUE, TINT_B),
-        ("How it solves the problem", "A repository release in, evaluation tasks out. No hand-fixing.",
-         ["One feature per library area", "Repair loop sends the exact failure back to the model",
-          "Rejected candidates kept as evidence"], BLUE, TINT_B),
-        ("USP: fresh, uncontaminated tasks", "Public benchmarks leak into training data, so their scores stop "
-         "meaning much.", ["Mints never-published tasks on demand", "Regenerate the eval set before every model test",
-                           "New base commit, new benchmark"], ORANGE, TINT_O),
+    # Published evidence first (the problem), then our answer to each finding. Figures quoted from the abstracts.
+    label(sl, L, 1.36, R - L, 0.3, [("WHAT PUBLISHED RESEARCH FOUND ABOUT TODAY'S CODING BENCHMARKS", 9, True, ORANGE)])
+    swe_plus, illusion = "https://arxiv.org/abs/2410.06992", "https://arxiv.org/abs/2506.12286"
+    research = [
+        ("32.67%", "of SWE-bench patches counted as solved had the fix given away in the issue or its comments",
+         "Our answer: new features that do not exist upstream", "Aleithan et al., SWE-Bench+ (2024)", swe_plus),
+        ("31.08%", "of passing SWE-bench patches were suspicious because the tests were too weak to check them",
+         "Our answer: mutation testing, partial patches must fail", "Aleithan et al., SWE-Bench+ (2024)", swe_plus),
+        ("76% vs 53%", "accuracy naming the buggy file from the issue text alone: SWE-bench vs. repos outside it",
+         "Our answer: never-published tasks, regenerated per eval", "Liang et al., The SWE-Bench Illusion (2025)", illusion),
     ]
     w, gap = 2.95, 0.175
-    for i, (title, lead, points, color, fill) in enumerate(cols):
+    for i, (v, c, ans, src, url) in enumerate(research):
         x = L + i * (w + gap)
-        box(sl, x, 1.45, w, 3.85, fill=fill, line=color if color is ORANGE else None)
-        badge(sl, x + 0.18, 1.62, i + 1, color)
-        label(sl, x + 0.6, 1.57, w - 0.7, 0.5, [(title, 12.5, True, color)], anchor=MSO_ANCHOR.MIDDLE)
-        label(sl, x + 0.15, 2.15, w - 0.3, 0.95, [(lead, 10.5, False, INK)])
-        label(sl, x + 0.15, 3.1, w - 0.3, 2.1, [("✓  " + p, 10.5, True if color is ORANGE else False, INK)
-                                                for p in points])
-        hotspot(sl, x, 1.45, w, 3.85, *[(gh("TECHNICAL.md"), "How validation works (TECHNICAL.md)"),
+        box(sl, x, 1.68, w, 1.72, fill=TINT_O)
+        box(sl, x, 1.68, 0.07, 1.72, fill=ORANGE, shape=MSO_SHAPE.RECTANGLE)
+        label(sl, x + 0.15, 1.7, w - 0.45, 0.48, [(v, 22, True, ORANGE)])
+        label(sl, x + 0.15, 2.17, w - 0.25, 0.6, [(c, 9, False, INK)])
+        label(sl, x + 0.15, 2.77, w - 0.25, 0.32, [(ans, 9, True, BLUE)])
+        label(sl, x + 0.15, 3.08, w - 0.25, 0.28, [(src, 7.5, False, MUTED)])
+        hotspot(sl, x, 1.68, w, 1.72, url, src)
+    cols = [
+        ("How it is different", ["Fails without the feature", "Passes with the reference patch",
+                                 f"Keeps all {p2p:,} existing tests green"], BLUE, TINT_B),
+        ("How it solves the problem", ["A release in, validated tasks out", "Repair loop with the exact failure",
+                                       "Rejections kept as evidence"], BLUE, TINT_B),
+        ("USP: fresh, uncontaminated", ["Never-published tasks on demand", "Regenerate before every model test",
+                                        "New base commit, new benchmark"], ORANGE, TINT_O),
+    ]
+    for i, (title, points, color, fill) in enumerate(cols):
+        x = L + i * (w + gap)
+        box(sl, x, 3.55, w, 1.78, fill=fill, line=color if color is ORANGE else None)
+        badge(sl, x + 0.15, 3.65, i + 1, color, d=0.32)
+        label(sl, x + 0.55, 3.6, w - 0.6, 0.42, [(title, 11.5, True, color)], anchor=MSO_ANCHOR.MIDDLE)
+        label(sl, x + 0.12, 4.08, w - 0.25, 1.2, [("✓  " + p, 10, True if color is ORANGE else False, INK)
+                                                  for p in points])
+        hotspot(sl, x, 3.55, w, 1.78, *[(gh("TECHNICAL.md"), "How validation works (TECHNICAL.md)"),
                                         (gh("validation/"), "Generation logs, including rejections"),
                                         (gh("SUBMISSION.md"), "The contamination pain point (SUBMISSION.md)")][i])
 
@@ -311,7 +329,18 @@ def main(template, out):
         label(sl, x + 0.38, 4.25, 4.1, 0.42, [(cap, 10.5, False, INK)], anchor=MSO_ANCHOR.MIDDLE)
         hotspot(sl, x - 0.04, 1.46, 4.58, 3.25, *[(gh("validation/factory-run-5-claude.log"), "Full generation log"),
                                                   (gh("validation/harbor_results.json"), "Harbor results JSON")][i])
-    label(sl, L, 4.8, R - L, 0.4, [("Both captured from the submitted run; nothing is mocked.", 10, False, MUTED)])
+    # Counts from validation/factory-run-*.log (grep "candidate:", "skip", "rejected:", "dropped:", "accepted:").
+    funnel = [("23", "ideas proposed"), ("5", "skipped: name already upstream"), ("13", "attempts rejected"),
+              ("2", "dropped after 3 tries"), ("5", "accepted")]
+    fw, fg = 1.76, 0.1
+    for i, (n, t) in enumerate(funnel):
+        x = L + i * (fw + fg)
+        last = i == len(funnel) - 1
+        box(sl, x, 4.75, fw, 0.6, fill=ORANGE if last else TINT_B)
+        label(sl, x + 0.06, 4.75, 0.55, 0.6, [(n, 18, True, WHITE if last else BLUE)], anchor=MSO_ANCHOR.MIDDLE, margin=0.04)
+        label(sl, x + 0.58, 4.75, fw - 0.62, 0.6, [(t, 8.5, True, WHITE if last else INK)], anchor=MSO_ANCHOR.MIDDLE,
+              margin=0.02)
+    hotspot(sl, L, 4.75, R - L, 0.6, gh("validation/"), "All factory logs")
 
     # 7. Architecture: orchestrator on top, components in a snake so every arrow is short
     sl = s[6]
