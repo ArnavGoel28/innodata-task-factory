@@ -85,6 +85,30 @@ def arrow(slide, x1, y1, x2, y2, color=BLUE):
     return c
 
 
+GH = "https://" + REPO
+CLICK = "https://github.com/pallets/click/tree/cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+HARBOR = "https://www.harborframework.com/"
+
+
+def gh(path):
+    """Link into the repo on GitHub: a trailing slash means a folder."""
+    return f"{GH}/{'tree' if path.endswith('/') else 'blob'}/main/{path.rstrip('/')}"
+
+
+def set_link(shape, url, tip):
+    shape.click_action.hyperlink.address = url
+    shape._element.xpath(".//a:hlinkClick")[0].set("tooltip", tip)
+
+
+def hotspot(slide, x, y, w, h, url, tip):
+    """Invisible clickable layer over a card (works in slideshow and in exported PDFs), plus a small link cue."""
+    label(slide, x + w - 0.32, y + 0.03, 0.28, 0.28, [("↗", 11, True, MUTED)], align=PP_ALIGN.CENTER, margin=0)
+    s = box(slide, x, y, w, h, fill=WHITE, shape=MSO_SHAPE.RECTANGLE)
+    clr = s.fill._xPr.find(qn("a:solidFill"))[0]
+    clr.append(clr.makeelement(qn("a:alpha"), {"val": "0"}))  # fully transparent but still hit-testable
+    set_link(s, url, tip)
+
+
 def heading(shape, text, top=0.86):
     """Reuse the template's own text box for the slide heading; drop its placeholder guidance text."""
     tf = shape.text_frame
@@ -112,12 +136,15 @@ def stat(slide, x, y, w, h, value, caption, color=BLUE, fill=TINT_B):
 
 def chips(slide, x, y, w, items, color, fill):
     cx, cy = x, y
-    for t in items:
+    for t, url in items:
+        t = t + "  ↗" if url else t
         cw = 0.075 * len(t) + 0.35  # shortcut: width estimated from character count, fine for short Arial labels
         if cx + cw > x + w:
             cx, cy = x, cy + 0.42
-        txt(box(slide, cx, cy, cw, 0.32, fill=fill, line=color, radius=0.5), [(t, 10, False, INK)],
-            align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, margin=0.04)
+        chip = txt(box(slide, cx, cy, cw, 0.32, fill=fill, line=color, radius=0.5), [(t, 10, False, INK)],
+                   align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, margin=0.04)
+        if url:
+            set_link(chip, url, url)
         cx += cw + 0.1
     return cy + 0.42
 
@@ -152,11 +179,15 @@ def main(template, out):
         "feature-development tasks for evaluating AI coding agents.", 14, False, INK)])
     steps = ["Repo at a pinned commit", "AI proposes + implements", "Docker proves every task", "Harbor task package"]
     w, gap = 2.04, 0.35
+    step_links = {0: (CLICK, "pallets/click at the pinned base commit"), 3: (gh("tasks/"), "The generated task packages")}
     for i, t in enumerate(steps):
         x = L + i * (w + gap)
         last = i == len(steps) - 1
-        txt(box(sl, x, 2.15, w, 0.5, fill=ORANGE if last else BLUE, radius=0.5), [(t, 11, True, WHITE)],
-            align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+        pill = txt(box(sl, x, 2.15, w, 0.5, fill=ORANGE if last else BLUE, radius=0.5),
+                   [(t + ("  ↗" if i in step_links else ""), 11, True, WHITE)],
+                   align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+        if i in step_links:
+            set_link(pill, *step_links[i])
         if not last:
             arrow(sl, x + w + 0.04, 2.4, x + w + gap - 0.04, 2.4, MUTED)
     stats = [(str(len(summary)), "validated tasks, each a different feature"),
@@ -164,8 +195,13 @@ def main(template, out):
              (f"{p2p:,}", "existing click tests kept green in every oracle run"),
              ("7", "library areas used to force real variation")]
     w, gap = 2.15, 0.2
+    stat_links = [(gh("tasks/"), "Open the 5 task packages"),
+                  (gh("validation/harbor_results.json"), "Open the Harbor results"),
+                  (CLICK + "/tests", "click's existing test suite at the base commit"),
+                  (gh("factory/factory.py"), "The area list in factory.py")]
     for i, (v, c) in enumerate(stats):
         stat(sl, L + i * (w + gap), 3.05, w, 1.5, v, c)
+        hotspot(sl, L + i * (w + gap), 3.05, w, 1.5, *stat_links[i])
     label(sl, L, 4.75, R - L, 0.4, [("Built for Innodata Track 1: 5 tasks, one starter repo, every task proven in Docker "
                                      "before it is kept.", 10, False, MUTED)])
 
@@ -192,6 +228,9 @@ def main(template, out):
         label(sl, x + 0.15, 2.15, w - 0.3, 0.95, [(lead, 10.5, False, INK)])
         label(sl, x + 0.15, 3.1, w - 0.3, 2.1, [("✓  " + p, 10.5, True if color is ORANGE else False, INK)
                                                 for p in points])
+        hotspot(sl, x, 1.45, w, 3.85, *[(gh("TECHNICAL.md"), "How validation works (TECHNICAL.md)"),
+                                        (gh("validation/"), "Generation logs, including rejections"),
+                                        (gh("SUBMISSION.md"), "The contamination pain point (SUBMISSION.md)")][i])
 
     # 4. Features: two common regions, Generate (blue) and Prove (orange)
     sl = s[3]
@@ -218,6 +257,8 @@ def main(template, out):
             badge(sl, x + 0.2, y + 0.06, g * 4 + j + 1, color)
             label(sl, x + 0.68, y - 0.02, w - 0.8, 0.3, [(t, 11.5, True, INK)])
             label(sl, x + 0.68, y + 0.27, w - 0.8, 0.45, [(d, 9.5, False, MUTED)])
+        hotspot(sl, x, 1.45, w, 3.85, *[(gh("factory/factory.py"), "Generation code (factory.py)"),
+                                        (gh("factory/templates/"), "Validation templates (Dockerfile, validate.sh, grade.py)")][g])
 
     # 5. Process flow: one row of steps (continuity) with the repair loop drawn as a closed cycle
     sl = s[4]
@@ -236,6 +277,12 @@ def main(template, out):
         badge(sl, x + w / 2 - 0.18, 1.67, i + 1, color)
         label(sl, x + 0.05, 2.08, w - 0.1, 0.5, [(t, 11, True, INK)], align=PP_ALIGN.CENTER)
         label(sl, x + 0.05, 2.62, w - 0.1, 0.75, [(d, 9, False, MUTED)], align=PP_ALIGN.CENTER)
+        hotspot(sl, x, 1.55, w, 1.85, *[(gh("factory/templates/Dockerfile"), "Task image Dockerfile"),
+                                        (gh("factory/factory.py"), "api_digest in factory.py"),
+                                        (gh("factory/factory.py"), "propose and is_novel in factory.py"),
+                                        (gh("factory/factory.py"), "build_task and make_patch in factory.py"),
+                                        (gh("factory/templates/validate.sh"), "validate.sh: base, oracle, mutants"),
+                                        (HARBOR, "Harbor framework")][i])
         if i < len(flow) - 1:
             arrow(sl, x + w + 0.02, 2.47, x + w + gap - 0.02, 2.47, MUTED)
     x4, x5 = L + 3 * (w + gap) + w / 2, L + 4 * (w + gap) + w / 2
@@ -249,6 +296,7 @@ def main(template, out):
         x = L + i * 4.7
         box(sl, x, 4.6, 4.5, 0.62, fill=INK if i else WHITE, line=INK)
         label(sl, x + 0.12, 4.6, 4.3, 0.62, [(f"{k}   {v}", 10.5, True, WHITE if i else INK)], anchor=MSO_ANCHOR.MIDDLE)
+        hotspot(sl, x, 4.6, 4.5, 0.62, *[(CLICK, "pallets/click at the base commit"), (gh("tasks/"), "Task packages")][i])
 
     # 6. Real outputs, framed with captions
     sl = s[5]
@@ -261,6 +309,8 @@ def main(template, out):
         sl.shapes.add_picture(str(BUILD / f), Inches(x), Inches(1.5), width=Inches(4.5))
         badge(sl, x, 4.3, i + 1, BLUE, d=0.3)
         label(sl, x + 0.38, 4.25, 4.1, 0.42, [(cap, 10.5, False, INK)], anchor=MSO_ANCHOR.MIDDLE)
+        hotspot(sl, x - 0.04, 1.46, 4.58, 3.25, *[(gh("validation/factory-run-5-claude.log"), "Full generation log"),
+                                                  (gh("validation/harbor_results.json"), "Harbor results JSON")][i])
     label(sl, L, 4.8, R - L, 0.4, [("Both captured from the submitted run; nothing is mocked.", 10, False, MUTED)])
 
     # 7. Architecture: orchestrator on top, components in a snake so every arrow is short
@@ -269,6 +319,7 @@ def main(template, out):
     txt(box(sl, L, 1.4, R - L, 0.58, fill=INK, radius=0.15),
         [("factory.py orchestrator   |   parallel candidates, quota-aware model calls, resumable summary.json",
           11, True, WHITE)], align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    set_link(sl.shapes[-1], gh("factory/factory.py"), "factory.py")
     w, gap = 2.8, 0.4
     comps = [("Model backend", ["Gemini API (google-genai)", "or Claude Code CLI, tools off"]),
              ("Git worktree", ["Apply edits at base commit", "git diff = solution.patch"]),
@@ -278,6 +329,9 @@ def main(template, out):
         box(sl, x, 2.35, w, 1.3, fill=TINT_B, line=BLUE)
         label(sl, x + 0.1, 2.42, w - 0.2, 0.36, [(t, 12, True, BLUE)], align=PP_ALIGN.CENTER)
         label(sl, x + 0.1, 2.8, w - 0.2, 0.8, [(l, 10, False, INK) for l in lines], align=PP_ALIGN.CENTER)
+        hotspot(sl, x, 2.35, w, 1.3, *[(gh("factory/factory.py"), "ask() backends in factory.py"),
+                                       (gh("factory/factory.py"), "make_patch in factory.py"),
+                                       (gh("factory/templates/"), "validate.sh and grade.py")][i])
         if i < 2:
             arrow(sl, x + w + 0.03, 3.0, x + w + gap - 0.03, 3.0)
     arrow(sl, L + w / 2, 1.99, L + w / 2, 2.33)
@@ -289,15 +343,21 @@ def main(template, out):
         box(sl, x, 4.05, w3, 1.12, fill=TINT_O, line=ORANGE)
         label(sl, x + 0.12, 4.1, w3 - 0.24, 0.36, [(t, 12, True, ORANGE)])
         label(sl, x + 0.12, 4.46, w3 - 0.24, 0.65, [(d, 10, False, INK)])
+        hotspot(sl, x, 4.05, w3, 1.12, *((gh("tasks/"), "Task packages") if x == xp else (HARBOR, "Harbor framework")))
     arrow(sl, xp - 0.03, 4.61, xh + w3 + 0.03, 4.61, ORANGE)
 
     # 8. Technologies: chips grouped in common regions
     sl = s[7]
     heading(shape(7, "Technologies"), "Technologies used in the solution", top=0.8)
-    cats = [("Pipeline", BLUE, TINT_B, ["Python 3.13", "ast", "threading", "concurrent.futures", "subprocess"]),
-            ("Evaluation", BLUE, TINT_B, ["Harbor 0.25.0", "Docker", "Git worktrees", "pytest 8.4.2"]),
-            ("Models", ORANGE, TINT_O, ["Gemini 3.5 flash-lite: 1 task", "Claude Sonnet: 4 tasks"]),
-            ("Build tooling", BLUE, TINT_B, ["Claude Code (coding assistant)", "Pillow + ffmpeg", "python-pptx"])]
+    cats = [("Pipeline", BLUE, TINT_B, [("Python 3.13", "https://docs.python.org/3.13/"), ("ast", None),
+                                        ("threading", None), ("concurrent.futures", None), ("subprocess", None)]),
+            ("Evaluation", BLUE, TINT_B, [("Harbor 0.25.0", HARBOR), ("Docker", "https://docs.docker.com/"),
+                                          ("Git worktrees", "https://git-scm.com/docs/git-worktree"),
+                                          ("pytest 8.4.2", "https://docs.pytest.org/")]),
+            ("Models", ORANGE, TINT_O, [("Gemini 3.5 flash-lite: 1 task", "https://ai.google.dev/gemini-api/docs"),
+                                        ("Claude Sonnet: 4 tasks", "https://docs.claude.com/")]),
+            ("Build tooling", BLUE, TINT_B, [("Claude Code (coding assistant)", "https://claude.com/claude-code"),
+                                             ("Pillow + ffmpeg", None), ("python-pptx", None)])]
     w, h = 4.5, 1.72
     for i, (name, color, fill, items) in enumerate(cats):
         x, y = L + (i % 2) * (w + 0.2), 1.42 + (i // 2) * (h + 0.18)
@@ -320,29 +380,33 @@ def main(template, out):
         ("Plan for this limit", 11.5, True, ORANGE),
         ("The Gemini free tier allows about 20 requests per model per day, so a 5-task run needs a paid key, "
          "several models, or the Claude backend.", 10.5, False, INK)], anchor=MSO_ANCHOR.MIDDLE)
+    hotspot(sl, L, 3.1, R - L, 0.95, "https://ai.google.dev/gemini-api/docs/rate-limits", "Gemini API rate limits")
     label(sl, L, 4.25, R - L, 0.5, [("Docker and Harbor run locally; no cloud infrastructure is required.",
                                     10.5, False, MUTED)])
 
     # 10. Deliverables checklist + per-task results table
     sl = s[9]
     heading(shape(9, "Add as per the requirements"), "Deliverables and results", top=0.8)
-    items = [("Runnable source code", f"{REPO}"),
-             ("Sample outputs", f"{len(summary)} task packages in tasks/, base_commit cf19179e8e2f"),
-             ("Validation evidence", f"Harbor {ok}/{total}, lint clean, mutation scores, all logs"),
-             ("Technical explanation", "TECHNICAL.md: design, models, limits"),
-             ("Walkthrough demo", "video/walkthrough.mp4")]
-    for j, (t, d) in enumerate(items):
+    items = [("Runnable source code", f"{REPO}", GH),
+             ("Sample outputs", f"{len(summary)} task packages in tasks/, base_commit cf19179e8e2f", gh("tasks/")),
+             ("Validation evidence", f"Harbor {ok}/{total}, lint clean, mutation scores, all logs", gh("validation/")),
+             ("Technical explanation", "TECHNICAL.md: design, models, limits", gh("TECHNICAL.md")),
+             ("Walkthrough demo", "video/walkthrough.mp4", gh("video/walkthrough.mp4"))]
+    for j, (t, d, url) in enumerate(items):
         y = 1.42 + j * 0.76
         txt(box(sl, L, y + 0.04, 0.34, 0.34, fill=BLUE, shape=MSO_SHAPE.OVAL), [("✓", 11, True, WHITE)],
             align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, margin=0)
         label(sl, L + 0.45, y - 0.02, 3.6, 0.3, [(t, 11, True, INK)])
-        label(sl, L + 0.45, y + 0.27, 3.6, 0.42, [(d, 8.5, False, MUTED)])
+        desc = label(sl, L + 0.45, y + 0.27, 3.6, 0.42, [(d, 8.5, False, MUTED)])
+        desc.text_frame.paragraphs[0].runs[0].hyperlink.address = url  # visible link text (also clickable in PDFs)
+        hotspot(sl, L, y - 0.05, 4.05, 0.72, url, url)
     short = {"choice-type": "Choice prefix matching", "completion-desc": "Completion descriptions",
              "environment-var": "Env snapshot context manager", "group-command": "Group command aliases",
              "result-stdout": "Result stdout/stderr lines"}
-    rows = [(next(n for p, n in short.items() if k.startswith("click-" + p)), str(v["feature_tests"]), f'{v["mutants_killed"]}/{v["mutants"]}',
-             f'{harbor[k]["nop"]["reward"]:.1f}', f'{harbor[k]["oracle"]["reward"]:.1f}')
-            for k, v in sorted(summary.items())]
+    keys = sorted(summary)
+    rows = [(next(n for p, n in short.items() if k.startswith("click-" + p)), str(summary[k]["feature_tests"]),
+             f'{summary[k]["mutants_killed"]}/{summary[k]["mutants"]}',
+             f'{harbor[k]["nop"]["reward"]:.1f}', f'{harbor[k]["oracle"]["reward"]:.1f}') for k in keys]
     tbl = sl.shapes.add_table(len(rows) + 1, 5, Inches(4.55), Inches(1.42), Inches(5.05), Inches(3.3)).table
     for c, wd in enumerate([2.45, 0.6, 0.7, 0.62, 0.68]):
         tbl.columns[c].width = Inches(wd)
@@ -355,7 +419,14 @@ def main(template, out):
             good = r and c >= 3
             txt(cell, [(v, 9, r == 0 or good, WHITE if r == 0 else (BLUE if good else INK))],
                 align=PP_ALIGN.LEFT if c == 0 else PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, margin=0.06)
-    label(sl, 4.55, 4.8, 5.05, 0.4, [("nop = no changes (must score 0.0); oracle = reference patch (must score 1.0)",
+            if r and c == 0:
+                cell.text_frame.paragraphs[0].runs[0].hyperlink.address = gh(f"tasks/{keys[r - 1]}/")
+            elif r and c == 3:
+                cell.text_frame.paragraphs[0].runs[0].hyperlink.address = gh(f"validation/harbor/{keys[r - 1]}/nop/harbor.log")
+            elif r and c == 4:
+                cell.text_frame.paragraphs[0].runs[0].hyperlink.address = gh(f"validation/harbor/{keys[r - 1]}/oracle/harbor.log")
+    label(sl, 4.55, 4.8, 5.05, 0.4, [("Click a task or score to open it. nop = no changes (must score 0.0); "
+                                      "oracle = reference patch (must score 1.0)",
                                       8.5, False, MUTED)])
 
     prs.save(out)
