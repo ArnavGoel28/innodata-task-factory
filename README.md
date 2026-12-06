@@ -10,7 +10,12 @@ written, then checked with Harbor's `nop` and `oracle` agents.
 ## Requirements
 
 - Docker (running), Git, Python 3.12+
-- A Gemini API key in `GEMINI_API_KEY` (model set with `TASK_FACTORY_MODEL`, default `gemini-4-argon`)
+- A model backend, set in the shell or in a `.env` file at the repo root (never commit it):
+  - default: Gemini via `GEMINI_API_KEY` (`TASK_FACTORY_MODEL`, default `gemini-3.8-flash`; the free tier allows
+    about 20 requests per model per day, so a full run may need a paid key or a second model)
+  - or `TASK_FACTORY_BACKEND=claude` with the Claude Code CLI signed in (`TASK_FACTORY_MODEL=sonnet`), which is how
+    4 of the 5 sample tasks were generated
+  - optional: `TASK_FACTORY_CONCURRENCY` (default 2), `TASK_FACTORY_THINKING` (default `low`, Gemini only)
 
 ## Run
 

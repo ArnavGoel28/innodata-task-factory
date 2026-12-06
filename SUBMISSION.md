@@ -11,6 +11,18 @@ feature-development task packages. Each package is validated in Docker before it
 on the base commit, pass with the reference patch, all 2,459 existing tests keep passing, and mutants of the patch
 are caught.
 
+## The pain point it solves
+
+Public coding benchmarks leak into model training data, and once they do, scores stop measuring skill. This factory
+turns any release of a repository into **fresh, never-published, Docker-validated feature tasks on demand**, so an
+evaluation set can be regenerated before every model is tested. Every task proves itself: its tests fail without the
+feature, pass with the reference patch, keep the whole existing suite green, and catch partial implementations
+(mutation testing per patch hunk). Rejected candidates and their reasons are kept as evidence.
+
+**Roadmap** (not built for this submission): difficulty calibration by running real coding agents through Harbor on
+each task; checking proposed features against the upstream default branch, not only the base release; a per-task
+quality report scoring instruction clarity against what the tests check.
+
 ## How it works
 
 1. Builds the task image from the base commit and collects every existing test (pass_to_pass).

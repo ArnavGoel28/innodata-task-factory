@@ -38,8 +38,8 @@ for _line in (_env.read_text().splitlines() if _env.exists() else []):
         os.environ.setdefault(_k.strip(), _v.strip().strip('"'))
 
 # claude: Claude Code CLI login; api: Gemini via GEMINI_API_KEY; gemini-cli: Gemini CLI login
-BACKEND = os.environ.get("TASK_FACTORY_BACKEND", "claude")
-MODEL = os.environ.get("TASK_FACTORY_MODEL") or {"api": "gemini-4-argon"}.get(BACKEND, f"{BACKEND}-default")
+BACKEND = os.environ.get("TASK_FACTORY_BACKEND", "api")
+MODEL = os.environ.get("TASK_FACTORY_MODEL") or {"api": "gemini-3.8-flash"}.get(BACKEND, f"{BACKEND}-default")
 MAX_ATTEMPTS = 3
 GIT_LOCK = threading.Lock()
 

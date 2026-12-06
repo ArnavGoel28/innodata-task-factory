@@ -63,7 +63,8 @@ formatting vs. test tooling vs. completion). Titles of earlier tasks are fed bac
 
 - Model backends (`TASK_FACTORY_BACKEND`): `api` = Gemini via `google-genai` (AI Studio key), `claude` = Claude
   Code CLI in print mode with all tools disabled, `gemini-cli` = Gemini CLI. Each task's `task.toml` records the
-  model that generated it.
+  model that generated it. **`gemini-cli` does not work with personal Google accounts** (Google now refuses them
+  and points to Antigravity); it is kept only for accounts where the CLI is still served.
 - **What generated the submitted tasks:** 1 task by Gemini `gemini-3.5-flash-lite` (free tier), 4 tasks by Claude
   Sonnet through the Claude Code CLI (`TASK_FACTORY_BACKEND=claude`, `TASK_FACTORY_MODEL=sonnet`).
   Why the mix: the run started on `gemini-3.8-flash`, whose free tier allows 20 requests per model per day; that
