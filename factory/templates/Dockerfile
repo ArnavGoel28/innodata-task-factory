@@ -11,4 +11,4 @@ RUN git init -q . \
     && git checkout -q FETCH_HEAD \
     && git config user.email task@factory.local && git config user.name task-factory
 
-RUN pip install --no-cache-dir -e . "pytest==8.4.*"
+RUN pip install --no-cache-dir -e . "pytest==8.4.2"

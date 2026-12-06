@@ -333,7 +333,6 @@ def package(task_dir, idea, gen, patch, commit, p2p, f2p):
     write(task_dir / "tests/pass_to_pass.json", json.dumps(p2p, indent=1))
     write(task_dir / "tests/fail_to_pass.json", json.dumps(f2p, indent=1))
     write(task_dir / "task.toml", f'''schema_version = "1.4"
-base_commit = "{commit}"
 
 [metadata]
 title = {json.dumps(idea["title"])}
@@ -348,6 +347,10 @@ license = "BSD-3-Clause"
 task_type = "feature"
 generator = "innodata-task-factory"
 model = "{MODEL}"
+
+# The verifier must test the agent's edited repo in place (SWE-bench style), so it shares the agent sandbox.
+[metadata.harbor.lint]
+ignore = ["shared-verifier"]
 
 [verifier]
 timeout_sec = 900.0
